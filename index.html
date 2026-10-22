@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>卡通农场 · 库存助手 v2.29.0</title>
+<title>卡通农场 · 库存助手 v2.30.0</title>
 <style>
 /* ====== 变量与重置 ====== */
 :root{--bg:#F4F7F4;--card:#FFFFFF;--surface-subtle:#F8FAF8;--surface-hover:#EEF5F0;--canvas:#F2F6F3;--image-wash:#EDF5EF;--text:#20242C;--text-secondary:#445249;--muted:#66736B;--accent:#16845B;--accent-hover:#116A49;--accent-light:#E8F4ED;--accent-border:#A9D8C2;--warn:#9A5700;--warn-light:#FFF6E8;--danger:#C43D3D;--danger-light:#FFF0F0;--info:#376FD0;--info-light:#EDF3FF;--border:#DDE4DF;--border-strong:#C8D2CB;--focus-ring:rgba(55,111,208,.55);--shadow-sm:0 1px 2px rgba(24,45,33,.05);--shadow-card:0 2px 8px rgba(24,45,33,.07);--shadow:0 8px 24px rgba(24,45,33,.11);--radius:8px;--radius-sm:6px;--transition:140ms ease}
@@ -1151,7 +1151,6 @@ items:[{id:"wheat",nameCN:"小麦",emoji:"📦",bld:"field",ing:[],t:120,tg:30,s
 ]
 };
 /* ====== Production Multipliers ====== */
-var PROD_MULTIPLIERS={milk:15,bacon:15,wool:15,lamb_chop:10,goat_milk:12,egg:18,brown_sugar:2,white_sugar:2,syrup:2,cow_feed:2,chicken_feed:2,pig_feed:2,sheep_feed:2,goat_feed:2};
 var ICONS={"wheat":"icons/wheat.png","corn":"icons/corn.png","soyabean":"icons/soyabean.png","sugarcane":"icons/sugarcane.png","carrot":"icons/carrot.png","indigo":"icons/indigo.png","pumpkin":"icons/pumpkin.png","cotton":"icons/cotton.png","chili_pepper":"icons/chili_pepper.png","tomato":"icons/tomato.png","strawberry":"icons/strawberry.png","potato":"icons/potato.png","rice":"icons/rice.png","tea_leaf":"icons/tea_leaf.png","lettuce":"icons/lettuce.png","sunflower":"icons/sunflower.png","apple":"icons/apple.png","cherry":"icons/cherry.png","raspberry":"icons/raspberry.png","blackberry":"icons/blackberry.png","coffee_bean":"icons/coffee_bean.png","olive":"icons/olive.png","lemon":"icons/lemon.png","banana":"icons/banana.png","pineapple":"icons/pineapple.png","peach":"icons/peach.png","mushroom":"icons/mushroom.png","eggplant":"icons/eggplant.png","cucumber":"icons/cucumber.png","onion":"icons/onion.png","ginger":"icons/ginger.png","garlic":"icons/garlic.png","milk":"icons/milk.png","egg":"icons/egg.png","wool":"icons/wool.png","goat_milk":"icons/goat_milk.png","bacon":"icons/bacon.png","cow_feed":"icons/cow_feed.png","chicken_feed":"icons/chicken_feed.png","pig_feed":"icons/pig_feed.png","sheep_feed":"icons/sheep_feed.png","goat_feed":"icons/goat_feed.png","bread":"icons/bread.png","corn_bread":"icons/corn_bread.png","cookie":"icons/cookie.png","raspberry_muffin":"icons/raspberry_muffin.png","pizza":"icons/pizza.png","spicy_pizza":"icons/spicy_pizza.png","brown_sugar":"icons/brown_sugar.png","white_sugar":"icons/white_sugar.png","syrup":"icons/syrup.png","cream":"icons/cream.png","butter":"icons/butter.png","cheese":"icons/cheese.png","goat_cheese":"icons/goat_cheese.png","popcorn":"icons/popcorn.png","buttered_popcorn":"icons/buttered_popcorn.png","chili_popcorn":"icons/chili_popcorn.png","honey_popcorn":"icons/honey_popcorn.png","chocolate_popcorn":"icons/chocolate_popcorn.png","snack_mix":"icons/snack_mix.png","pancake":"icons/pancake.png","bacon_and_eggs":"icons/bacon_and_eggs.png","hamburger":"icons/hamburger.png","roasted_tomatoes":"icons/roasted_tomatoes.png","baked_potato":"icons/baked_potato.png","carrot_pie":"icons/carrot_pie.png","pumpkin_pie":"icons/pumpkin_pie.png","apple_pie":"icons/apple_pie.png","bacon_pie":"icons/bacon_pie.png","carrot_cake":"icons/carrot_cake.png","cream_cake":"icons/cream_cake.png","strawberry_cake":"icons/strawberry_cake.png","cotton_fabric":"icons/cotton_fabric.png","blue_sweater":"icons/blue_sweater.png","red_scarf":"icons/red_scarf.png","cotton_shirt":"icons/cotton_shirt.png","violet_dress":"icons/violet_dress.png","pillow":"icons/pillow.png","apple_juice":"icons/apple_juice.png","cherry_juice":"icons/cherry_juice.png","carrot_juice":"icons/carrot_juice.png","tomato_juice":"icons/tomato_juice.png","berry_juice":"icons/berry_juice.png","vanilla_ice_cream":"icons/vanilla_ice_cream.png","strawberry_ice_cream":"icons/strawberry_ice_cream.png","apple_jam":"icons/apple_jam.png","raspberry_jam":"icons/raspberry_jam.png","blackberry_jam":"icons/blackberry_jam.png","cherry_jam":"icons/cherry_jam.png","silver_bar":"icons/silver_bar.png","gold_bar":"icons/gold_bar.png","platinum_bar":"icons/platinum_bar.png","iron_bar":"icons/iron_bar.png","diamond_ring":"icons/diamond_ring.png","espresso":"icons/espresso.png","tomato_soup":"icons/tomato_soup.png","pumpkin_soup":"icons/pumpkin_soup.png","mushroom_soup":"icons/mushroom_soup.png","lollipop":"icons/lollipop.png","toffee":"icons/toffee.png","chocolate":"icons/chocolate.png","olive_oil":"icons/olive_oil.png","soy_sauce":"icons/soy_sauce.png","mayonnaise":"icons/mayonnaise.png","tomato_sauce":"icons/tomato_sauce.png","rustic_bouquet":"icons/rustic_bouquet.png","bright_bouquet":"icons/bright_bouquet.png","sushi_roll":"icons/sushi_roll.png","fruit_salad":"icons/fruit_salad.png","milk_tea":"icons/milk_tea.png","taco":"icons/taco.png","hot_dog":"icons/hot_dog.png","berry_smoothie":"icons/berry_smoothie.png","green_smoothie":"icons/green_smoothie.png","dried_fruit":"icons/dried_fruit.png","pickles":"icons/pickles.png","asparagus":"icons/asparagus.png","axe":"icons/axe.png","beetroot":"icons/beetroot.png","bell_pepper":"icons/bell_pepper.png","black_bean":"icons/black_bean.png","blueberry":"icons/blueberry.png","bolt":"icons/bolt.png","broccoli":"icons/broccoli.png","cabbage":"icons/cabbage.png","cacao":"icons/cacao.png","chamomile":"icons/chamomile.png","chickpea":"icons/chickpea.png","clay":"icons/clay.png","coal":"icons/coal.png","coconut":"icons/coconut.png","diamond":"icons/diamond.webp","duct_tape":"icons/duct_tape.png","dynamite":"icons/dynamite.png","gold_ore":"icons/gold_ore.png","grapes":"icons/grapes.png","guava":"icons/guava.png","iron_ore":"icons/iron_ore.png","lily":"icons/lily.png","mango":"icons/mango.png","mint":"icons/mint.png","oats":"icons/oats.png","orange":"icons/orange.png","passion_fruit":"icons/passion_fruit.png","peony":"icons/peony.png","pickaxe":"icons/pickaxe.png","plank":"icons/plank.png","platinum_ore":"icons/platinum_ore.png","plum":"icons/plum.png","pomegranate":"icons/pomegranate.png","saw":"icons/saw.png","sesame":"icons/sesame.png","shovel":"icons/shovel.png","silver_ore":"icons/silver_ore.png","tnt_barrel":"icons/tnt_barrel.png","watermelon":"icons/watermelon.png","beeswax":"icons/beeswax.png","blue_voucher":"icons/blue_voucher.webp","duck_feather":"icons/duck_feather.png","expansion_permit":"icons/expansion_permit.webp","fish_fillet":"icons/fish_fillet.png","green_voucher":"icons/green_voucher.webp","hammer":"icons/hammer.webp","hand_drill":"icons/hand_drill.webp","honey":"icons/honey.png","honeycomb":"icons/honeycomb.png","lamb_chop":"icons/lamb_chop.webp","land_deed":"icons/land_deed.png","lobster_tail":"icons/lobster_tail.png","mallet":"icons/mallet.png","map_piece":"icons/map_piece.webp","marker_stake":"icons/marker_stake.png","nail":"icons/nail.png","purple_voucher":"icons/purple_voucher.webp","screw":"icons/screw.png","wood_panel":"icons/wood_panel.png","cheese_fondue":"icons/cheese_fondue.png","chocolate_fondue":"icons/chocolate_fondue.png","fried_rice":"icons/fried_rice.png","plain_yogurt":"icons/plain_yogurt.png","rice_noodles":"icons/rice_noodles.png","sprinkled_donut":"icons/sprinkled_donut.png","cloche_hat":"icons/cloche_hat.png","top_hat":"icons/top_hat.png","flower_crown":"icons/flower_crown.png","refined_coal":"icons/refined_coal.png","fresh_diffuser":"icons/fresh_diffuser.png","calming_diffuser":"icons/calming_diffuser.png","chickpea_stew":"icons/chickpea_stew.png","chili_stew":"icons/chili_stew.png","winter_stew":"icons/winter_stew.png","sweet_porridge":"icons/sweet_porridge.png","fresh_porridge":"icons/fresh_porridge.png","tea_pot":"icons/tea_pot.png","potted_plant":"icons/potted_plant.png","strawberry_yogurt":"icons/strawberry_yogurt.png","tropical_yogurt":"icons/tropical_yogurt.png","bacon_fondue":"icons/bacon_fondue.png","tropical_fondue":"icons/tropical_fondue.png","guava_cupcake":"icons/guava_cupcake.png","tropical_cupcake":"icons/tropical_cupcake.png","cookie_cupcake":"icons/cookie_cupcake.png","tofu_dog":"icons/tofu_dog.png","corn_dog":"icons/corn_dog.png","onion_dog":"icons/onion_dog.png","mocha_milkshake":"icons/mocha_milkshake.png","fruity_milkshake":"icons/fruity_milkshake.png","honey_soap":"icons/honey_soap.png","lemon_lotion":"icons/lemon_lotion.png","rich_soap":"icons/rich_soap.png","strawberry_candle":"icons/strawberry_candle.png","raspberry_candle":"icons/raspberry_candle.png","lemon_candle":"icons/lemon_candle.png","floral_candle":"icons/floral_candle.png","canned_fish":"icons/canned_fish.png","kimchi":"icons/kimchi.png","guava_compote":"icons/guava_compote.png","mint_fudge":"icons/mint_fudge.png","chili_fudge":"icons/chili_fudge.png","lemon_fudge":"icons/lemon_fudge.png","spring_omelet":"icons/spring_omelet.png","cheese_omelet":"icons/cheese_omelet.png","rice_omelet":"icons/rice_omelet.webp","potato_omelet":"icons/potato_omelet.png","wooly_chaps":"icons/wooly_chaps.png","soothing_pad":"icons/soothing_pad.png","blanket":"icons/blanket.png","lamb_feed":"icons/lamb_feed.webp","wheat_bundle":"icons/wheat_bundle.png","meat_bucket":"icons/meat_bucket.png","caramel_apple":"icons/caramel_apple.png","jelly_beans":"icons/jelly_beans.png","honey_peanuts":"icons/honey_peanuts.png","cotton_candy":"icons/cotton_candy.png","sesame_brittle":"icons/sesame_brittle.png","gracious_bouquet":"icons/gracious_bouquet.png","candy_bouquet":"icons/candy_bouquet.png","birthday_bouquet":"icons/birthday_bouquet.png","soft_bouquet":"icons/soft_bouquet.png","veggie_bouquet":"icons/veggie_bouquet.png","chili_poppers":"icons/chili_poppers.png","veggie_lasagna":"icons/veggie_lasagna.png","mushroom_pasta":"icons/mushroom_pasta.png","bean_dip":"icons/bean_dip.png","lemon_curd":"icons/lemon_curd.png","olive_dip":"icons/olive_dip.png","salsa":"icons/salsa.png","hummus":"icons/hummus.png","tart_dressing":"icons/tart_dressing.png","green_tea":"icons/green_tea.png","honey_tea":"icons/honey_tea.png","lemon_tea":"icons/lemon_tea.png","mint_tea":"icons/mint_tea.png","chamomile_tea":"icons/chamomile_tea.png","egg_sandwich":"icons/egg_sandwich.png","strawberry_jam":"icons/strawberry_jam.png","blueberry_chutney":"icons/blueberry_chutney.png","marmalade":"icons/marmalade.png","peach_jam":"icons/peach_jam.png","grape_jam":"icons/grape_jam.png","passion_fruit_jam":"icons/passion_fruit_jam.png","pineapple_juice":"icons/pineapple_juice.png","orange_juice":"icons/orange_juice.png","grape_juice":"icons/grape_juice.png","passion_fruit_juice":"icons/passion_fruit_juice.png","watermelon_juice":"icons/watermelon_juice.png","mango_juice":"icons/mango_juice.png","guava_juice":"icons/guava_juice.png","fish_burger":"icons/fish_burger.png","lobster_skewer":"icons/lobster_skewer.png","garlic_bread":"icons/garlic_bread.png","grilled_asparagus":"icons/grilled_asparagus.png","grilled_onion":"icons/grilled_onion.png","winter_veggies":"icons/winter_veggies.png","stuffed_peppers":"icons/stuffed_peppers.png","grilled_eggplant":"icons/grilled_eggplant.png","banana_pancakes":"icons/banana_pancakes.png","blackberry_muffin":"icons/blackberry_muffin.png","blueberry_muffin":"icons/blueberry_muffin.png","potato_bread":"icons/potato_bread.png","banana_bread":"icons/banana_bread.png","cheesecake":"icons/cheesecake.png","blueberry_cheesecake":"icons/blueberry_cheesecake.png","potato_feta_cake":"icons/potato_feta_cake.png","honey_apple_cake":"icons/honey_apple_cake.png","fancy_cake":"icons/fancy_cake.png","pineapple_cake":"icons/pineapple_cake.png","lemon_cake":"icons/lemon_cake.png","chocolate_roll":"icons/chocolate_roll.png","pomegranate_cake":"icons/pomegranate_cake.png","cherry_popsicle":"icons/cherry_popsicle.png","chocolate_ice_cream":"icons/chocolate_ice_cream.png","sesame_ice_cream":"icons/sesame_ice_cream.png","orange_sorbet":"icons/orange_sorbet.png","affogato":"icons/affogato.png","peach_ice_cream":"icons/peach_ice_cream.png","coconut_ice_cream":"icons/coconut_ice_cream.png","fruit_sorbet":"icons/fruit_sorbet.png","lamb_soup":"icons/lamb_soup.webp","asparagus_soup":"icons/asparagus_soup.png","fish_soup":"icons/fish_soup.png","cabbage_soup":"icons/cabbage_soup.png","onion_soup":"icons/onion_soup.png","noodle_soup":"icons/noodle_soup.png","potato_soup":"icons/potato_soup.png","bell_pepper_soup":"icons/bell_pepper_soup.png","broccoli_soup":"icons/broccoli_soup.png","beetroot_salad":"icons/beetroot_salad.png","mushroom_salad":"icons/mushroom_salad.png","fish_pie":"icons/fish_pie.png","feta_pie":"icons/feta_pie.png","casserole":"icons/casserole.png","shepherds_pie":"icons/shepherds_pie.png","asparagus_quiche":"icons/asparagus_quiche.png","lemon_pie":"icons/lemon_pie.png","eggplant_parmesan":"icons/eggplant_parmesan.png","feed_mill":"icons/feed_mill.webp","bakery":"icons/bakery.png","popcorn_pot":"icons/popcorn_pot.png","pie_oven":"icons/pie_oven.png","cake_oven":"icons/cake_oven.png","juice_press":"icons/juice_press.png","ice_cream_maker":"icons/ice_cream_maker.png","jam_maker":"icons/jam_maker.png","smelter":"icons/smelter.webp","coffee_kiosk":"icons/coffee_kiosk.png","soup_kitchen":"icons/soup_kitchen.png","candle_maker":"icons/candle_maker.png","sauce_maker":"icons/sauce_maker.png","flower_shop":"icons/flower_shop.png","sushi_bar":"icons/sushi_bar.png","smoothie_mixer":"icons/smoothie_mixer.png","waffle_maker":"icons/waffle_maker.png","salad_bar":"icons/salad_bar.png","sandwich_bar":"icons/sandwich_bar.png","tea_stand":"icons/tea_stand.png","taco_kitchen":"icons/taco_kitchen.png","deep_fryer":"icons/deep_fryer.png","donut_maker":"icons/donut_maker.png","pasta_maker":"icons/pasta_maker.png","pasta_kitchen":"icons/pasta_kitchen.png","fudge_shop":"icons/fudge_shop.png","porridge_bar":"icons/porridge_bar.png","milkshake_bar":"icons/milkshake_bar.png","wok_kitchen":"icons/wok_kitchen.png","stew_pot":"icons/stew_pot.png","omelet_station":"icons/omelet_station.png","fondue_pot":"icons/fondue_pot.png","yogurt_maker":"icons/yogurt_maker.png","cupcake_maker":"icons/cupcake_maker.png","bath_kiosk":"icons/bath_kiosk.png","hat_maker":"icons/hat_maker.png","pottery_studio":"icons/pottery_studio.png","lure_workbench":"icons/lure_workbench.png","net_maker":"icons/net_maker.png","honey_extractor":"icons/honey_extractor.png","flower_shawl":"icons/flower_shawl.png","bracelet":"icons/bracelet.png","necklace":"icons/necklace.png","flower_pendant":"icons/flower_pendant.png","raspberry_mocha":"icons/raspberry_mocha.png","hot_chocolate":"icons/hot_chocolate.png","caramel_latte":"icons/caramel_latte.png","iced_banana_latte":"icons/iced_banana_latte.png","egg_sushi":"icons/egg_sushi.png","big_sushi_roll":"icons/big_sushi_roll.png","rice_ball":"icons/rice_ball.png","lamb_stir_fry":"icons/lamb_stir_fry.webp","spicy_fish":"icons/spicy_fish.png","peanut_noodles":"icons/peanut_noodles.png","tofu_stir_fry":"icons/tofu_stir_fry.png","sun_hat":"icons/sun_hat.png","red_lure":"icons/red_lure.png","green_lure":"icons/green_lure.png","blue_lure":"icons/blue_lure.png","purple_lure":"icons/purple_lure.png","gold_lure":"icons/gold_lure.png","fishing_net":"icons/fishing_net.png","lavender":"icons/lavender.png","peanuts":"icons/peanuts.webp","jasmine":"icons/jasmine.png","frutti_di_mare_pizza":"icons/frutti_di_mare_pizza.png","gingerbread_cookie":"icons/gingerbread_cookie.png","macaroon":"icons/macaroon.png","pineapple_coconut_bars":"icons/pineapple_coconut_bars.png","lamb_skewer":"icons/lamb_skewer.png","fish_skewer":"icons/fish_skewer.png","chocolate_pie":"icons/chocolate_pie.png","peach_tart":"icons/peach_tart.png","passion_fruit_pie":"icons/passion_fruit_pie.png","mushroom_pot_pie":"icons/mushroom_pot_pie.png","red_berry_cake":"icons/red_berry_cake.png","chocolate_cake":"icons/chocolate_cake.png","fruit_cake":"icons/fruit_cake.png","blue_wolly_hat":"icons/blue_wolly_hat.png","sweater":"icons/sweater.png","mint_ice_cream":"icons/mint_ice_cream.png","banana_split":"icons/banana_split.png","peanut_butter_milkshake":"icons/peanut_butter_milkshake.png","plum_jam":"icons/plum_jam.png","silver_ring":"icons/silver_ring.png","gold_bracelet":"icons/gold_bracelet.png","iron_bracelet":"icons/iron_bracelet.png","caffe_latte":"icons/caffe_latte.png","cappuccino":"icons/cappuccino.png","caffe_mocha":"icons/caffe_mocha.png","lobster_soup":"icons/lobster_soup.png","candle":"icons/candle.png","colorful_candles":"icons/colorful_candles.png","lobster_sushi":"icons/lobster_sushi.png","feta_salad":"icons/feta_salad.png","blt_salad":"icons/blt_salad.png","seafood_salad":"icons/seafood_salad.png","pasta_salad":"icons/pasta_salad.png","veggie_platter":"icons/veggie_platter.png","coleslaw":"icons/coleslaw.png","summer_rolls":"icons/summer_rolls.png","bean_salad":"icons/bean_salad.png","summer_salad":"icons/summer_salad.png","orange_salad":"icons/orange_salad.png","veggie_bagel":"icons/veggie_bagel.png","bacon_toast":"icons/bacon_toast.png","honey_toast":"icons/honey_toast.png","peanut_butter_and_jelly_sandwich":"icons/peanut_butter_and_jelly_sandwich.png","cucumber_sandwich":"icons/cucumber_sandwich.png","onion_melt":"icons/onion_melt.png","goat_cheese_toast":"icons/goat_cheese_toast.png","hummus_wrap":"icons/hummus_wrap.png","plain_waffle":"icons/plain_waffle.png","berry_waffle":"icons/berry_waffle.png","chocolate_waffle":"icons/chocolate_waffle.png","blueberry_waffle":"icons/blueberry_waffle.png","breakfast_waffle":"icons/breakfast_waffle.png","bacon_fries":"icons/bacon_fries.png","fish_and_chips":"icons/fish_and_chips.png","falafel":"icons/falafel.png","fried_candy_bar":"icons/fried_candy_bar.png","samosa":"icons/samosa.png","orange_tea":"icons/orange_tea.png","apple_ginger_tea":"icons/apple_ginger_tea.png","iced_tea":"icons/iced_tea.png","peach_tea":"icons/peach_tea.png","pomegranate_tea":"icons/pomegranate_tea.png","spicy_bean_taco":"icons/spicy_bean_taco.png","fish_taco":"icons/fish_taco.png","quesadilla":"icons/quesadilla.png","nachos":"icons/nachos.png","chili_hotdog":"icons/chili_hotdog.png","yogurt_smoothie":"icons/yogurt_smoothie.png","mixed_smoothie":"icons/mixed_smoothie.png","cucumber_smoothie":"icons/cucumber_smoothie.png","black_sesame_smoothie":"icons/black_sesame_smoothie.png","cocoa_smoothie":"icons/cocoa_smoothie.png","plum_smoothie":"icons/plum_smoothie.png","tropical_smoothie":"icons/tropical_smoothie.png","chamomile_essential_oil":"icons/chamomile_essential_oil.png","ginger_essential_oil":"icons/ginger_essential_oil.png","lemon_essential_oil":"icons/lemon_essential_oil.png","mint_essential_oil":"icons/mint_essential_oil.png","gold_voucher":"icons/gold_voucher.webp","plain_donut":"icons/plain_donut.png","crunchy_donut":"icons/crunchy_donut.png","bacon_donut":"icons/bacon_donut.png","cream_donut":"icons/cream_donut.png","filled_donut":"icons/filled_donut.png","fresh_pasta":"icons/fresh_pasta.png","gnocchi":"icons/gnocchi.png","broccoli_pasta":"icons/broccoli_pasta.png","lobster_pasta":"icons/lobster_pasta.png","pasta_carbonara":"icons/pasta_carbonara.png","spicy_pasta":"icons/spicy_pasta.png","rich_fudge":"icons/rich_fudge.png","caramel":"icons/caramel.png","peanut_fudge":"icons/peanut_fudge.png","porridge":"icons/porridge.png","oatmeal":"icons/oatmeal.png","apple_porridge":"icons/apple_porridge.png","vanilla_milkshake":"icons/vanilla_milkshake.png","berry_milkshake":"icons/berry_milkshake.png","stir_fry":"icons/stir_fry.png","beef_stew":"icons/beef_stew.png","vegetable_stew":"icons/vegetable_stew.png","colourful_omelet":"icons/colourful_omelet.png","bacon_omelet":"icons/bacon_omelet.png","fruit_yogurt":"icons/fruit_yogurt.png","breakfast_bowl":"icons/breakfast_bowl.png","plain_cupcake":"icons/plain_cupcake.png","carrot_cupcake":"icons/carrot_cupcake.png","kebab":"icons/kebab.png","spicy_kebab":"icons/spicy_kebab.png","doner_supreme":"icons/doner_supreme.png","exfoliating_soap":"icons/exfoliating_soap.png","honey_face_mask":"icons/honey_face_mask.png","lotion":"icons/lotion.png","clay_pot":"icons/clay_pot.png","vase":"icons/vase.png","clay_mug":"icons/clay_mug.png","perfume":"icons/perfume.png","cologne":"icons/cologne.png","zesty_perfume":"icons/zesty_perfume.png","duck_trap":"icons/duck_trap.png","hand_pies":"icons/hand_pies.png","lobster_trap":"icons/lobster_trap.png","mystery_net":"icons/mystery_net.png","bbq_grill":"icons/bbq_grill.png","candy_machine":"icons/candy_machine.png","dairy":"icons/dairy.png","duck_salon":"icons/duck_salon.png","essential_oils_lab":"icons/essential_oils_lab.png","hot_dog_stand":"icons/hot_dog_stand.png","jeweler":"icons/jeweler.png","lobster_pool":"icons/lobster_pool.png","loom":"icons/loom.png","mine":"icons/mine.png","perfumerie":"icons/perfumerie.png","preservation_station":"icons/preservation_station.png","sewing_machine":"icons/sewing_machine.png"};
 var S, im={}, bm={}, dm={};
 var RELATION_EXTERNAL_IDS=['axe','saw','pickaxe','dynamite','tnt_barrel','shovel','plank','duct_tape','bolt','screw','wood_panel','nail','hammer','land_deed','mallet','marker_stake','hand_drill','map_piece','expansion_permit','green_voucher','blue_voucher','purple_voucher','gold_voucher'];
@@ -1182,6 +1181,7 @@ var EMBEDDED_ITEM_IMAGE_HASHES={
   peanuts:['419e929d20a42a095cc0e26a543cc9da8f3a6d42e4f2df7f31a6c011e6f06a57']
 };
 var _serverPending={},_serverRevision='',_serverConflict=false,_serverSyncEnabled=location.protocol==='file:'?false:null,_serverSaveTimer=null,_serverRetryTimer=null,_serverSaving=false,_serverRetryDelay=1000;
+var _dataRecoverySnapshot=null;
 var _itemImageRecords={},_itemImageStorageAvailable=true,_dataReviewFilter='issues',_dataReviewSelectedId='',_dataReviewQuery='',_dataReviewReturnFocus=null,_dataReviewReturnScroll=0;
 function itemImageSrc(id){return (_itemImageRecords[id]&&_itemImageRecords[id].dataUrl)||ICONS[id]||'';}
 function hasCustomItemImage(id){return Boolean(_itemImageRecords[id]&&_itemImageRecords[id].dataUrl);}
@@ -1203,7 +1203,8 @@ async function refreshItemImageCache(){
 }
 function readStoredJson(key,fallback){
   try{
-    var value=JSON.parse(localStorage.getItem(key)||'null');
+    var raw=_dataRecoverySnapshot&&Object.prototype.hasOwnProperty.call(_dataRecoverySnapshot.values,key)?_dataRecoverySnapshot.values[key]:localStorage.getItem(key);
+    var value=JSON.parse(raw||'null');
     return value===null?fallback:value;
   }catch(e){
     console.warn('忽略损坏的本地数据:',key);
@@ -1211,8 +1212,21 @@ function readStoredJson(key,fallback){
   }
 }
 function persistText(key,value){
-  localStorage.setItem(key,value);
-  _saveToServer(key,value);
+  if(_dataRecoverySnapshot)throw new Error('本地存储恢复尚未完成，请保持页面打开并先导出保护备份，暂不允许继续写入。');
+  var previous=localStorage.getItem(key),pendingBefore=Object.assign({},_serverPending),storedPendingBefore=localStorage.getItem(SERVER_PENDING_STORAGE);
+  try{
+    localStorage.setItem(key,value);
+    _saveToServer(key,value);
+  }catch(error){
+    _serverPending=pendingBefore;
+    if(localStorage.getItem(key)!==previous){
+      if(previous===null)localStorage.removeItem(key);else localStorage.setItem(key,previous);
+    }
+    if(localStorage.getItem(SERVER_PENDING_STORAGE)!==storedPendingBefore){
+      if(storedPendingBefore===null)localStorage.removeItem(SERVER_PENDING_STORAGE);else localStorage.setItem(SERVER_PENDING_STORAGE,storedPendingBefore);
+    }
+    throw error;
+  }
   showSaveStatus(_serverConflict?'同步冲突，请先导出备份':(_serverSyncEnabled?'正在同步':'已保存到本机'));
 }
 function persistJson(key,value){ persistText(key,JSON.stringify(value)); }
@@ -1249,7 +1263,7 @@ function init(){
   D.items.forEach(function(it){
     if(!S[it.id] || typeof S[it.id]!=='object') S[it.id]={n:0,tg:it.tg};
     S[it.id].n=nonNegativeInt(S[it.id].n,0);
-    S[it.id].tg=Math.max(1,nonNegativeInt(S[it.id].tg,it.tg||5));
+    S[it.id].tg=nonNegativeInt(S[it.id].tg,nonNegativeInt(it.tg,5));
   });
   S._v=1;
   S._bc=Math.max(1,nonNegativeInt(S._bc,450));
@@ -1267,42 +1281,54 @@ function init(){
 }
 function sv(){ persistJson('hd_inv',S); }
 function gs(id){ return S[id]?nonNegativeInt(S[id].n,0):0; }
-function gt(id){ return (S[id]&&S[id].tg)||(im[id]&&im[id].tg)||5; }
+function gt(id){ return nonNegativeInt(S[id]&&S[id].tg,nonNegativeInt(im[id]&&im[id].tg,5)); }
 function ss(id,v){
-  if(!S[id]) S[id]={n:0,tg:(im[id]&&im[id].tg)||5};
   var previous=gs(id),next=nonNegativeInt(v,0);
-  S[id].n=next;
-  sv();
+  try{commitAppDataMutation(function(){
+    if(!S[id])S[id]={n:0,tg:gt(id)};
+    S[id].n=next;sv();
+  });}catch(error){toast('库存保存失败，已保留原数据：'+error.message);refreshTileDisplays();return;}
   refreshTileDisplays();
   updateStats();
-  calcPriority(); if(typeof renderItemsList==='function') renderItemsList();
+  calcPriority(); calcBuyRecommendations(); if(typeof renderItemsList==='function') renderItemsList();
   if(document.getElementById('planList').style.display!=='none') calcProductionPlan();
   if(previous!==next) toast((im[id]?im[id].nameCN:id)+'库存已改为 '+next,'撤销',function(){
-    S[id].n=previous;sv();refreshTileDisplays();updateStats();calcPriority();
+    if(gs(id)!==next){toast('库存已继续修改，未覆盖新数据');return;}
+    try{commitAppDataMutation(function(){S[id].n=previous;sv();});}
+    catch(error){toast('撤销失败：'+error.message);return;}
+    refreshTileDisplays();updateStats();calcPriority();calcBuyRecommendations();
     if(document.getElementById('planList').style.display!=='none') calcProductionPlan();
     toast('已撤销库存修改');
   });
 }
 function st(id,v){
-  if(!S[id]) S[id]={n:0,tg:(im[id]&&im[id].tg)||5};
-  var previous=gt(id),next=Math.max(1,parseInt(v)||1);
-  S[id].tg = next;
-  sv();
+  var previous=gt(id),next=nonNegativeInt(v,previous);
+  try{commitAppDataMutation(function(){
+    if(!S[id])S[id]={n:0,tg:previous};
+    S[id].tg=next;sv();
+  });}catch(error){toast('目标保存失败，已保留原数据：'+error.message);renderAll();return;}
   refreshTileDisplays();
   updateStats();
-  calcPriority(); if(typeof renderItemsList==='function') renderItemsList();
+  calcPriority(); calcBuyRecommendations(); if(typeof renderItemsList==='function') renderItemsList();
   if(document.getElementById('planList').style.display!=='none') calcProductionPlan();
   if(previous!==next) toast((im[id]?im[id].nameCN:id)+'目标已改为 '+next,'撤销',function(){
-    S[id].tg=previous;sv();renderAll();toast('已撤销目标修改');
+    if(gt(id)!==next){toast('目标已继续修改，未覆盖新数据');return;}
+    try{commitAppDataMutation(function(){S[id].tg=previous;sv();});}
+    catch(error){toast('撤销失败：'+error.message);return;}
+    renderAll();toast('已撤销目标修改');
   });
 }
 function fillTargets(){
-  init(); D.items.forEach(function(it){ S[it.id]={n:it.tg,tg:it.tg}; });
-  sv(); renderAll(); calcPriority();
+  init();
+  try{commitAppDataMutation(function(){D.items.forEach(function(it){S[it.id].n=gt(it.id);});sv();});}
+  catch(error){toast('库存填满失败，未改动原数据：'+error.message);return;}
+  renderAll();
 }
 function resetAll(){
-  init(); D.items.forEach(function(it){ S[it.id]={n:0,tg:it.tg}; });
-  sv(); renderAll(); calcPriority();
+  init();
+  try{commitAppDataMutation(function(){D.items.forEach(function(it){S[it.id].n=0;});sv();});}
+  catch(error){toast('库存清零失败，未改动原数据：'+error.message);return;}
+  renderAll();
 }
 function onGTSilo(){
   var s=document.getElementById('gtSilo');
@@ -1312,9 +1338,12 @@ function onGTSilo(){
   var mx=parseInt(s.max)||99;
   if(gt>mx){gt=mx;s.value=mx;}
   sn.value=gt;
-  init(); S._gtSilo=gt;
-  D.items.forEach(function(it){ if(it.st.indexOf('silo')===0) S[it.id].tg=gt; });
-  sv(); renderAll(); calcPriority();
+  init();
+  try{commitAppDataMutation(function(){
+    S._gtSilo=gt;
+    D.items.forEach(function(it){if(it.st.indexOf('silo')===0)S[it.id].tg=gt;});sv();
+  });}catch(error){toast('粮仓目标保存失败，已保留原数据：'+error.message);updateTargetMax();return;}
+  renderAll();
 }
 function onGTBarn(){
   var b=document.getElementById('gtBarn');
@@ -1324,9 +1353,12 @@ function onGTBarn(){
   var mx=parseInt(b.max)||99;
   if(gt>mx){gt=mx;b.value=mx;}
   bn.value=gt;
-  init(); S._gtBarn=gt;
-  D.items.forEach(function(it){ if(it.st==='barn') S[it.id].tg=gt; });
-  sv(); renderAll(); calcPriority();
+  init();
+  try{commitAppDataMutation(function(){
+    S._gtBarn=gt;
+    D.items.forEach(function(it){if(it.st==='barn')S[it.id].tg=gt;});sv();
+  });}catch(error){toast('货仓目标保存失败，已保留原数据：'+error.message);updateTargetMax();return;}
+  renderAll();
 }
 var _toastTimer=null,_toastAction=null;
 function toast(msg,actionLabel,action){
@@ -1489,7 +1521,7 @@ function renderAll(){
       }
       var down=(dm[it.id]||[]).map(function(d){ var di=im[d.id]; return esc(di?di.nameCN:d.id)+' ×'+d.q; });
       if(down.length>0) h+='<span class="lbl">用于生产：</span>'+down.join('、')+'<br>';
-      h+='<span class="lbl">目标：</span><input type="number" value="'+gt(it.id)+'" min="1" max="99" aria-label="'+esc(it.nameCN||it.id)+'目标库存" onchange="st(\''+it.id+'\',this.value);toggleDetail(\''+it.id+'\')" onclick="event.stopPropagation();this.select()"> 个';
+      h+='<span class="lbl">目标：</span><input type="number" value="'+gt(it.id)+'" min="0" aria-label="'+esc(it.nameCN||it.id)+'目标库存" onchange="st(\''+it.id+'\',this.value);toggleDetail(\''+it.id+'\')" onclick="event.stopPropagation();this.select()"> 个（0 表示不保留安全库存）';
       h+='</div>';
       h+='</div>';
     });
@@ -1498,6 +1530,7 @@ function renderAll(){
   body.innerHTML=h;
   calcPriority(); if(typeof renderItemsList==='function') renderItemsList();
   if(document.getElementById('planList').style.display!=='none') calcProductionPlan();
+  else calcBuyRecommendations();
   var relationView=document.getElementById('relationsView');
   if(relationView&&!relationView.hidden&&_relationsDirty&&typeof renderRelations==='function') renderRelations({focusId:_relationsSelectedId});
   var machineFlowView=document.getElementById('machineFlowView');
@@ -1534,8 +1567,9 @@ function updateStats(){
 function sc(t,v){
   init();
   var val=Math.max(1,parseInt(v)||100);
-  if(t==='b') S._bc=val; else S._sc=val;
-  sv(); renderAll();
+  try{commitAppDataMutation(function(){if(t==='b')S._bc=val;else S._sc=val;sv();});}
+  catch(error){toast('容量保存失败，已保留原数据：'+error.message);return;}
+  updateTargetMax();renderAll();
 }
 var _filterDragEl = null;
 function filterDragStart(e) {
@@ -1697,6 +1731,7 @@ function buildRelationOverlay(itemMap){
   var relations={};
   function add(from,to,meta){
     if(!itemMap[from]||!itemMap[to]) return;
+    if(normalizeIngredients(itemMap[from].ing||[]).length)return;
     if(!relations[from]) relations[from]=[];
     relations[from].push(Object.assign({i:to,q:1,kind:'source'},meta||{}));
   }
@@ -2563,14 +2598,13 @@ function totalChainTime(id,visiting){
   visiting[id]=true;
   var it = im[id];
   if (!it) return _chainCache[id] = 0;
-  var mult = PROD_MULTIPLIERS[id] || 1;
-  var sum = (it.t || 0) / mult;
+  var sum = it.t || 0;
   if (it.ing) {
     for (var i = 0; i < it.ing.length; i++) {
       sum += totalChainTime(it.ing[i].i,Object.assign({},visiting)) * (it.ing[i].q || 0);
     }
   }
-  return _chainCache[id] = sum;
+  return _chainCache[id] = sum / batchOutputFor(id);
 }
 /* ====== Buy Recommendations ====== */
 function calcBuyRecommendations(){
@@ -2599,11 +2633,11 @@ function calcBuyRecommendations(){
   top12.forEach(function(r,i){
     var iconHtml = itemImageSrc(r.id) ? '<img src="'+esc(itemImageSrc(r.id))+'" style="width:18px;height:18px;object-fit:contain;border-radius:2px" alt="">' : esc(r.emoji);
     var totalSave = r.chainTime * r.need;
-    h += '<div class="buy-card" title="从零生产需'+fmt(r.chainTime)+'/个，共缺'+r.need+'个，购买可省'+fmt(totalSave)+'">';
+    h += '<div class="buy-card" title="平均生产工作量约'+fmt(r.chainTime)+'/个，共缺'+r.need+'个；不代表实际等待时间，不计设备并行与加成">';
     h += '<span class="buy-rank '+rankClasses[i]+'">'+(i+1)+'</span>';
     h += iconHtml;
     h += '<div class="buy-detail"><span class="buy-name">'+esc(r.name)+'</span>';
-    h += '<span class="buy-meta">缺'+r.need+'个 · 生产难度≈'+fmt(r.chainTime)+'/个 · 共省'+fmt(totalSave)+'</span></div>';
+    h += '<span class="buy-meta">缺'+r.need+'个 · 工作量≈'+fmt(totalSave)+'</span></div>';
     h += '</div>';
   });
   container.innerHTML = h;
@@ -2818,15 +2852,25 @@ function completeProduction(id,quantity){
     }).join('、'));
     return;
   }
-  (item.ing||[]).forEach(function(ing){
-    if(!S[ing.i]) S[ing.i]={n:0,tg:(im[ing.i]&&im[ing.i].tg)||5};
-    S[ing.i].n=Math.max(0,gs(ing.i)-ing.q*batches);
-  });
-  if(!S[id]) S[id]={n:0,tg:item.tg||5};
-  S[id].n=gs(id)+produced;
-  sv();
+  var affected=[id].concat((item.ing||[]).map(function(ing){return ing.i;})),before={},after={};
+  affected.forEach(function(itemId){before[itemId]=gs(itemId);});
+  try{commitAppDataMutation(function(){
+    (item.ing||[]).forEach(function(ing){
+      if(!S[ing.i])S[ing.i]={n:0,tg:gt(ing.i)};
+      S[ing.i].n=gs(ing.i)-ing.q*batches;
+    });
+    if(!S[id])S[id]={n:0,tg:gt(id)};
+    S[id].n=gs(id)+produced;
+    sv();
+  });}catch(error){toast('生产记账失败，已保留原数据：'+error.message);return;}
+  affected.forEach(function(itemId){after[itemId]=gs(itemId);});
   renderAll();
-  toast('已记录生产 '+produced+' 个'+(item.nameCN||item.id)+(batchOutputFor(id)>1?'（'+batches+'批）':''));
+  toast('已记录生产 '+produced+' 个'+(item.nameCN||item.id)+(batchOutputFor(id)>1?'（'+batches+'批）':''),'撤销',function(){
+    if(affected.some(function(itemId){return gs(itemId)!==after[itemId];})){toast('相关库存已继续修改，未撤销以免覆盖新数据');return;}
+    try{commitAppDataMutation(function(){affected.forEach(function(itemId){S[itemId].n=before[itemId];});sv();});}
+    catch(error){toast('撤销失败，已保留当前数据：'+error.message);return;}
+    renderAll();toast('已撤销生产记账，成品和原料均已恢复');
+  });
 }
 function calcProductionPlan(){
   try{
@@ -2836,7 +2880,7 @@ function calcProductionPlan(){
   var needs=computeRecursiveNeeds();
   var plan={},totalNeeded=0;
   var groupMap={};
-  D.buildings.forEach(function(bld){ groupMap[bld.id]={id:bld.id,nameCN:bld.nameCN,slots:bld.slots||1,items:[]}; });
+  D.buildings.forEach(function(bld){ groupMap[bld.id]={id:bld.id,nameCN:bld.nameCN,items:[]}; });
   var rawMaterialIds={milk:1,egg:1,wool:1,goat_milk:1,bacon:1,duck_feather:1,fish_fillet:1,lobster_tail:1,lamb_chop:1,honeycomb:1};
   D.items.forEach(function(item){
     var groupId=item.bld;
@@ -2844,7 +2888,7 @@ function calcProductionPlan(){
     else if(!groupId && item.st==='silo_tree') groupId='orchard';
     else if(!groupId && rawMaterialIds[item.id]){
       groupId='raw_'+item.id;
-      groupMap[groupId]={id:groupId,nameCN:(item.nameCN||item.id)+'来源',slots:PROD_MULTIPLIERS[item.id]||1,independent:true,items:[]};
+      groupMap[groupId]={id:groupId,nameCN:(item.nameCN||item.id)+'来源',independent:true,items:[]};
     }
     if(!groupId || !groupMap[groupId]) return;
     groupMap[groupId].items.push(item);
@@ -2870,9 +2914,7 @@ function calcProductionPlan(){
       }
     });
     if(needed.length>0){
-      var slots=bld.slots||1;
-      var totalTime=0;
-      needed.forEach(function(ni){totalTime+=ni.neededBatches*ni.time;});
+      var workload=HayDayPlannerCore.estimateProductionWorkload(needed,{batchOutputs:RELATION_BATCH_OUTPUTS});
       var readinessOrder={ready:0,partial:1,blocked:2};
       needed.sort(function(a,b){
         var readinessDiff=readinessOrder[a.readiness]-readinessOrder[b.readiness];if(readinessDiff)return readinessDiff;
@@ -2883,12 +2925,13 @@ function calcProductionPlan(){
         }
         return a.time-b.time||b.shortage-a.shortage;
       });
-      plan[groupId]={nameCN:bld.nameCN,slots:slots,independent:Boolean(bld.independent),items:needed,totalTime:totalTime,totalTimeWithSlots:totalTime/slots};
+      plan[groupId]={nameCN:bld.nameCN,independent:Boolean(bld.independent),items:needed,totalTime:workload.seconds};
     }
   });
   var list=document.getElementById('planResults');
-  var keys=Object.keys(plan).sort(function(a,b){return plan[b].totalTimeWithSlots-plan[a].totalTimeWithSlots;});
+  var keys=Object.keys(plan).sort(function(a,b){return plan[b].totalTime-plan[a].totalTime;});
   if(keys.length===0){
+    calcBuyRecommendations();
     list.innerHTML='<div class="empty-state"><div class="big">✅</div><p>所有物品库存充足！（'+totalNeeded+'件需要，'+keys.length+'设备）</p></div>';
     return;
   }
@@ -2896,15 +2939,15 @@ function calcProductionPlan(){
   var ordered=[];keys.forEach(function(groupId){plan[groupId].items.forEach(function(item){ordered.push(item);});});
   var allocated=HayDayPlannerCore.allocateReadyQuantities(ordered,stock,{batchOutputs:RELATION_BATCH_OUTPUTS}),allocationIndex=0;
   keys.forEach(function(groupId){plan[groupId].items=plan[groupId].items.map(function(){return allocated[allocationIndex++];});});
-  var h='<div class="plan-summary">共需生产 '+(totalNeeded?totalNeeded:0)+' 件次 · 已按列表顺序预留现有原料</div>';
+  var h='<div class="plan-summary">共需生产 '+(totalNeeded?totalNeeded:0)+' 件次 · 已按列表顺序预留现有原料<br>时间为累计工作量，非完成倒计时，不计设备并行与加成。记入库存会扣原料、加成品，不跟踪游戏中的生产队列。</div>';
   keys.forEach(function(bldId){
     var p=plan[bldId];
     var readyCount=p.items.filter(function(item){return item.readiness==='ready';}).length;
     var partialCount=p.items.filter(function(item){return item.readiness==='partial';}).length;
     h+='<div class="plan-building">';
     h+='<div class="plan-bld-header">';
-    h+='<span class="plan-bld-name">'+(ICONS[bldId]?'<img src="'+ICONS[bldId]+'" class="overview-icon" alt="">':'')+'<span>'+esc(p.nameCN)+'<span class="plan-bld-meta">'+(p.independent?'独立来源':'并行 '+p.slots)+' · 可开工 '+readyCount+(partialCount?' · 部分 '+partialCount:'')+'</span></span></span>';
-    h+='<span class="plan-bld-time">'+(p.totalTimeWithSlots>3600?Math.round(p.totalTimeWithSlots/3600)+'h':Math.round(p.totalTimeWithSlots/60)+'m')+'</span>';
+    h+='<span class="plan-bld-name">'+(ICONS[bldId]?'<img src="'+ICONS[bldId]+'" class="overview-icon" alt="">':'')+'<span>'+esc(p.nameCN)+'<span class="plan-bld-meta">'+(p.independent?'独立来源':'累计工作量')+' · 可开工 '+readyCount+(partialCount?' · 部分 '+partialCount:'')+'</span></span></span>';
+    h+='<span class="plan-bld-time" title="累计生产工作量，不是实际完成时间">'+fmt(p.totalTime)+'</span>';
     h+='</div>';
     p.items.forEach(function(ni){
       var ingInfo=ni.ing.map(function(ing){
@@ -2924,7 +2967,7 @@ function calcProductionPlan(){
       if(ingInfo) h+='<div class="plan-item-detail">'+ingInfo+'</div>';
       h+='</div>';
       h+='<div class="plan-item-action">';
-      h+='<button type="button" class="btn btn-sm btn-primary" '+(ni.readyQty>0?'onclick="completeProduction(\''+ni.id+'\','+ni.readyQty+')"':'disabled title="原料不足"')+'>'+(ni.readyQty>0?'完成 '+ni.readyQty:'缺原料')+'</button>';
+      h+='<button type="button" class="btn btn-sm btn-primary" '+(ni.readyQty>0?'title="按配方扣除原料并增加成品库存，可撤销" onclick="completeProduction(\''+ni.id+'\','+ni.readyQty+')"':'disabled title="原料不足"')+'>'+(ni.readyQty>0?'记入 '+ni.readyQty:'缺原料')+'</button>';
       h+='</div></div>';
     });
     h+='</div>';
@@ -2970,36 +3013,8 @@ var _editId=null;
 function loadEdits(){
   var edits=readStoredJson('hd_edits',{});
   if(!edits||typeof edits!=='object'||Array.isArray(edits)) return {};
-  if(localStorage.getItem('hd_migrate_peanut_milkshake')!=='1'){
-    var peanut=edits.mod&&edits.mod.peanut_milkshake;
-    if(peanut){
-      peanut.bld='ice_cream_maker';
-      persistJson('hd_edits',edits);
-    }
-    localStorage.setItem('hd_migrate_peanut_milkshake','1');
-  }
-  if(localStorage.getItem('hd_migrate_fish_and_chips')!=='1'){
-    var fishAndChips=edits.mod&&edits.mod.fish_and_chips;
-    if(fishAndChips){
-      fishAndChips.nameCN='炸鱼薯条';
-      fishAndChips.bld='bbq_grill';
-      persistJson('hd_edits',edits);
-    }
-    localStorage.setItem('hd_migrate_fish_and_chips','1');
-  }
-  var cacao=edits.mod&&edits.mod.cacao;
-  if(cacao&&((cacao.nameCN||'').indexOf('�')>=0||cacao.emoji==='??'||cacao.emoji==='便')){
-    delete edits.mod.cacao;
-    persistJson('hd_edits',edits);
-  }
-  if(localStorage.getItem('hd_migrate_normalize_edits_v1')!=='1'){
-    var normalizedEdits=normalizeImportedEdits(edits);
-    if(JSON.stringify(normalizedEdits)!==JSON.stringify(edits)){
-      edits=normalizedEdits;
-      persistJson('hd_edits',edits);
-    }
-    localStorage.setItem('hd_migrate_normalize_edits_v1','1');
-  }
+  // Old name/device corrections must never rewrite a user's saved fields.
+  // Reading edits is side-effect free; validation/normalization happens on import.
   return normalizeEditItemEmojis(edits);
 }
 function normalizeEditItemEmojis(edits){
@@ -3030,7 +3045,7 @@ function currentEditTargets(){
   var targets={};
   Object.keys(S||{}).forEach(function(id){
     if(id.charAt(0)==='_'||!S[id]||typeof S[id]!=='object'||S[id].tg==null)return;
-    targets[id]=Math.max(1,nonNegativeInt(S[id].tg,(im[id]&&im[id].tg)||5));
+    targets[id]=nonNegativeInt(S[id].tg,nonNegativeInt(im[id]&&im[id].tg,5));
   });
   return targets;
 }
@@ -3091,12 +3106,15 @@ function restoreEditHistory(id){
   }catch(error){toast('恢复点已损坏，未改动当前数据');return false;}
   if(!confirm('恢复到“'+entry.label+'”？\n\n物品编辑和目标库存会恢复；现有库存数量与用户图片不会改变。'))return false;
   if(!recordEditHistory('恢复记录前自动保护',entry.itemId)){toast('无法创建恢复前保护点，已停止恢复');return false;}
-  saveEdits(edits);saveChecked(checked);applyEdits();
-  Object.keys(targets).forEach(function(itemId){
-    if(!S[itemId])S[itemId]={n:0,tg:Math.max(1,nonNegativeInt(targets[itemId],5))};
-    else S[itemId].tg=Math.max(1,nonNegativeInt(targets[itemId],(im[itemId]&&im[itemId].tg)||5));
-  });
-  sv();renderFilters();renderAll();calcPriority();renderEditHistory();
+  try{commitAppDataMutation(function(){
+    saveEdits(edits);saveChecked(checked);applyEdits();
+    Object.keys(targets).forEach(function(itemId){
+      if(!S[itemId])S[itemId]={n:0,tg:nonNegativeInt(targets[itemId],5)};
+      else S[itemId].tg=nonNegativeInt(targets[itemId],nonNegativeInt(im[itemId]&&im[itemId].tg,5));
+    });
+    sv();
+  });}catch(error){toast('恢复失败，已保留原数据：'+error.message);return false;}
+  renderFilters();renderAll();renderEditHistory();
   toast('物品修改已恢复，库存数量和图片保持不变');
   return true;
 }
@@ -3124,7 +3142,9 @@ function getDataReviewCounts(){
 }
 function markItemChecked(id){
   if(!im[id])return;
-  var checked=loadChecked();checked[id]=true;saveChecked(checked);
+  var checked=loadChecked();checked[id]=true;
+  try{commitAppDataMutation(function(){saveChecked(checked);});}
+  catch(error){toast('核对状态保存失败：'+error.message);return;}
   renderAll();
   if(_dataReviewSelectedId===id)renderDataReviewDetail();
   toast((im[id].nameCN||id)+' 已标记为用户核对');
@@ -3234,10 +3254,10 @@ async function removeItemImage(id){
   }catch(error){toast('移除图片失败: '+error.message);}
 }
 /* ====== Data Edit ====== */
-function applyEdits(){
+function applyEdits(editsOverride){
   if(!D._orig) D._orig=JSON.parse(JSON.stringify(D.items));
   D.items=JSON.parse(JSON.stringify(D._orig));
-  var ed=loadEdits();
+  var ed=editsOverride===undefined?loadEdits():editsOverride;
   var deleted=Array.isArray(ed.del)?ed.del:[];
   var modified=ed.mod&&typeof ed.mod==='object'?ed.mod:{};
   var added=Array.isArray(ed.add)?ed.add:[];
@@ -3527,7 +3547,7 @@ function refreshIngUI(){
       h+='</optgroup>';
     });
     h+='</select>';
-    h+='<span>×</span><input type="number" min="1" aria-label="原料数量" value="'+r.q+'" oninput="_ingRows['+idx+'].q=parseInt(this.value)||1;updateEditSaveState()">';
+    h+='<span>×</span><input type="number" min="1" aria-label="原料数量" value="'+esc(r.q)+'" oninput="_ingRows['+idx+'].q=this.value;updateEditSaveState()">';
     h+='<button type="button" class="btn-rm" onclick="removeIngRow('+idx+')" title="移除原料" aria-label="移除原料">×</button></div>';
   });
   document.getElementById('emIngs').innerHTML=h;
@@ -3547,14 +3567,22 @@ function createCustomId(name){
 }
 function saveItem(){
   var name=document.getElementById('emName').value.trim();
-  var timeH=parseInt(document.getElementById('emTimeH').value)||0; var timeM=parseInt(document.getElementById('emTimeM').value)||0; var timeSec=(timeH*60+timeM)*60;
-  var tg=Math.max(1,nonNegativeInt(document.getElementById('emTg').value,5));
+  var timeH=Number(document.getElementById('emTimeH').value),timeM=Number(document.getElementById('emTimeM').value),timeSec=(timeH*60+timeM)*60;
+  var tg=Number(document.getElementById('emTg').value);
   var emoji=DEFAULT_ITEM_EMOJI;
   var bldId=document.getElementById('emBld').value;
   var selectedIngredientIds=_ingRows.filter(function(row){return row&&row.i;}).map(function(row){return row.i;});
   var duplicateIngredient=selectedIngredientIds.find(function(id,index){return selectedIngredientIds.indexOf(id)!==index;});
   var ings=normalizeIngredients(_ingRows);
   if(!name){ showEditError('请输入物品名称。'); document.getElementById('emName').focus(); return; }
+  if(!Number.isSafeInteger(timeH)||timeH<0||!Number.isSafeInteger(timeM)||timeM<0||timeM>59||!Number.isSafeInteger(timeSec)){
+    showEditError('生产时间必须为非负整数，分钟需在 0–59 之间。');return;
+  }
+  if(!document.getElementById('emTg').value.trim()||!Number.isSafeInteger(tg)||tg<0){showEditError('目标库存必须为非负整数，0 表示不保留安全库存。');return;}
+  if(bldId&&!bm[bldId]){showEditError('请选择有效的生产设备。');return;}
+  if(_ingRows.some(function(row){return !row||!row.i||!im[row.i]||!Number.isSafeInteger(Number(row.q))||Number(row.q)<1;})){
+    showEditError('每项原料需选择有效物品，数量必须为正整数。');return;
+  }
   if(duplicateIngredient){showEditError('同一种原料只能添加一次，请合并数量。');return;}
   if(_editId&&createsIngredientCycle(_editId,ings)){
     showEditError('配方形成循环依赖，请检查原材料。');
@@ -3567,20 +3595,30 @@ function saveItem(){
     return;
   }
   var ed=loadEdits();
-  if(_editId){
-    if(!ed.mod) ed.mod={};
-    ed.mod[_editId]={nameCN:name, t:timeSec, tg:tg, emoji:emoji, bld:bldId, ing:ings};
-    if(!S[_editId]) S[_editId]={n:0,tg:tg};
-    S[_editId].tg=tg;
-    if(!ICONS[_editId]) ICONS[_editId]=ICONS[bldId]||'';
-  }else{
-    var newId=createCustomId(name);
-    if(!ed.add) ed.add=[];
-    ed.add.push({id:newId, nameCN:name, emoji:emoji, bld:bldId, ing:ings, t:timeSec, tg:tg, st:'barn'});
-    S[newId]={n:0,tg:tg};
-    if(!ICONS[newId]) ICONS[newId]='';
-  }
-  saveEdits(ed); sv(); closeEditModal(); if(_editId){ var ck=loadChecked(); if(ck[_editId]){ delete ck[_editId]; saveChecked(ck); } } applyEdits(); renderAll();
+  try{commitAppDataMutation(function(){
+    if(_editId){
+      if(!ed.mod)ed.mod={};
+      var initial=JSON.parse(_editSnapshot||'{}'),patch=Object.assign({},ed.mod[_editId]||{});
+      // Preserve every pre-existing explicit override. New edits only freeze fields the user changed.
+      if(name!==String(initial.name||'').trim())patch.nameCN=name;
+      if(document.getElementById('emTimeH').value!==initial.hours||document.getElementById('emTimeM').value!==initial.minutes)patch.t=timeSec;
+      if(document.getElementById('emTg').value!==initial.target)patch.tg=tg;
+      if(bldId!==initial.bld)patch.bld=bldId;
+      if(JSON.stringify(ings)!==JSON.stringify(normalizeIngredients(initial.ingredients||[])))patch.ing=ings;
+      patch.emoji=emoji;ed.mod[_editId]=patch;
+      if(!S[_editId])S[_editId]={n:0,tg:tg};
+      S[_editId].tg=tg;
+    }else{
+      var newId=createCustomId(name);
+      if(!ed.add)ed.add=[];
+      ed.add.push({id:newId,nameCN:name,emoji:emoji,bld:bldId,ing:ings,t:timeSec,tg:tg,st:'barn'});
+      S[newId]={n:0,tg:tg};
+    }
+    saveEdits(ed);sv();
+    if(_editId){var ck=loadChecked();if(ck[_editId]){delete ck[_editId];saveChecked(ck);}}
+    applyEdits();
+  });}catch(error){showEditError('保存失败，已保留原数据：'+error.message);return;}
+  closeEditModal();renderAll();
 }
 function deleteItem(){
   if(!_editId) return;
@@ -3594,7 +3632,12 @@ function deleteItem(){
   var ed=loadEdits();
   if(!ed.del) ed.del=[];
   if(ed.del.indexOf(_editId)===-1) ed.del.push(_editId);
-  saveEdits(ed); closeEditModal(); if(_editId){ var ck=loadChecked(); if(ck[_editId]){ delete ck[_editId]; saveChecked(ck); } } applyEdits(); renderAll();
+  try{commitAppDataMutation(function(){
+    saveEdits(ed);
+    var ck=loadChecked();if(ck[_editId]){delete ck[_editId];saveChecked(ck);}
+    applyEdits();
+  });}catch(error){showEditError('删除失败，已保留原数据：'+error.message);return;}
+  closeEditModal();renderAll();
 }
 // Window aliases for onclick handler access
 window.openEditModal=openEditModal;
@@ -3820,7 +3863,7 @@ function restoreServerPending(){
   }
 }
 function flushServerSave(){
-  if(!_serverSyncEnabled||_serverSaving||_serverConflict) return;
+  if(!_serverSyncEnabled||_serverSaving||_serverConflict||_dataRecoverySnapshot) return;
   var keys=Object.keys(_serverPending);
   if(keys.length===0) return;
   var payload=Object.assign({},_serverPending);
@@ -3951,7 +3994,8 @@ async function buildBackupData(){
   try{
     if(window.HayDayItemImages&&HayDayItemImages.supported())itemImages=await HayDayItemImages.exportMap();
   }catch(error){throw new Error('无法读取本地图片库，已停止生成不完整备份');}
-  var out={version:4,catalogIdVersion:HayDayCatalogMigration.CATALOG_ID_VERSION,exportedAt:new Date().toISOString(),gtSilo:S._gtSilo||10, gtBarn:S._gtBarn||5, siloCap:S._sc||200, barnCap:S._bc||450, items:{}, edits:loadEdits(), checked:loadChecked(), filterOrder:readStoredJson('hd_filter_order',null), order:readStoredJson('hd_order',null), itemOrders:loadItemOrders(), infobar:localStorage.getItem('hd_infobar'),itemImages:itemImages};
+  var infobar=_dataRecoverySnapshot?_dataRecoverySnapshot.values.hd_infobar:localStorage.getItem('hd_infobar');
+  var out={version:4,catalogIdVersion:HayDayCatalogMigration.CATALOG_ID_VERSION,exportedAt:new Date().toISOString(),gtSilo:S._gtSilo||10, gtBarn:S._gtBarn||5, siloCap:S._sc||200, barnCap:S._bc||450, items:{}, edits:loadEdits(), checked:loadChecked(), filterOrder:readStoredJson('hd_filter_order',null), order:readStoredJson('hd_order',null), itemOrders:loadItemOrders(), infobar:infobar,itemImages:itemImages};
   D.items.forEach(function(item){ out.items[item.id]={n:gs(item.id),tg:gt(item.id)}; });
   return out;
 }
@@ -3981,7 +4025,7 @@ function normalizeImportedEdits(edits){
   function validateItemFields(record,label){
     if(record.nameCN!=null&&typeof record.nameCN!=='string')throw new Error(label+'名称无效');
     if(record.t!=null&&(!Number.isFinite(Number(record.t))||Number(record.t)<0))throw new Error(label+'生产时间无效');
-    if(record.tg!=null&&(!Number.isFinite(Number(record.tg))||Number(record.tg)<1))throw new Error(label+'目标数量无效');
+    if(record.tg!=null&&(!Number.isFinite(Number(record.tg))||Number(record.tg)<0))throw new Error(label+'目标数量无效');
     if(record.st!=null&&['barn','silo_field','silo_tree'].indexOf(record.st)<0)throw new Error(label+'仓库分类无效');
     validateBuilding(record,label);
   }
@@ -4053,18 +4097,44 @@ function captureImportSnapshot(){
   IMPORT_STORAGE_KEYS.forEach(function(key){values[key]=localStorage.getItem(key);});
   return {values:values,state:JSON.stringify(S||{}),serverPending:JSON.parse(JSON.stringify(_serverPending||{}))};
 }
+function commitAppDataMutation(mutate){
+  if(_dataRecoverySnapshot)throw new Error('本地存储恢复尚未完成，请先导出保护备份，暂不允许继续修改。');
+  var snapshot=captureImportSnapshot();
+  try{return mutate();}
+  catch(error){
+    try{restoreImportSnapshot(snapshot);}
+    catch(rollbackError){throw new Error(error.message+'；回滚失败，请导出当前数据保护副本：'+rollbackError.message);}
+    throw error;
+  }
+}
 function restoreImportSnapshot(snapshot){
   clearTimeout(_serverSaveTimer);_serverSaveTimer=null;
-  IMPORT_STORAGE_KEYS.forEach(function(key){localStorage.removeItem(key);});
-  IMPORT_STORAGE_KEYS.forEach(function(key){if(snapshot.values[key]!=null)localStorage.setItem(key,snapshot.values[key]);});
-  _serverPending=JSON.parse(JSON.stringify(snapshot.serverPending||{}));
-  persistServerPending();
+  // Restore memory before touching storage so the original data remains exportable
+  // even when the browser continues rejecting writes. Never delete unchanged keys.
   S=JSON.parse(snapshot.state||'{}');
-  applyEdits();
+  _serverPending=JSON.parse(JSON.stringify(snapshot.serverPending||{}));
+  var failures=[];
+  IMPORT_STORAGE_KEYS.forEach(function(key){
+    try{
+      var previous=snapshot.values[key];
+      if(localStorage.getItem(key)===previous)return;
+      if(previous===null)localStorage.removeItem(key);else localStorage.setItem(key,previous);
+    }catch(error){failures.push(key);}
+  });
+  try{persistServerPending();}catch(error){failures.push(SERVER_PENDING_STORAGE);}
+  _dataRecoverySnapshot=failures.length?snapshot:null;
+  var originalEdits={};
+  try{originalEdits=JSON.parse(snapshot.values.hd_edits||'{}');}catch(error){}
+  applyEdits(originalEdits);
   applyFilterOrderToBuildings();
+  if(failures.length){
+    clearTimeout(_serverRetryTimer);_serverRetryTimer=null;
+    throw new Error('无法恢复 '+failures.join('、')+'；原数据仍保留在当前页面，请勿刷新，先导出保护备份。');
+  }
   if(_serverSyncEnabled&&!_serverConflict&&Object.keys(_serverPending).length)_serverSaveTimer=setTimeout(flushServerSave,250);
 }
 function importBackupData(data){
+  if(_dataRecoverySnapshot)throw new Error('本地存储恢复尚未完成，请保持页面打开并先导出保护备份，暂不允许导入。');
   data=validateImportedBackup(data);
   init();
   var snapshot=captureImportSnapshot(),previousState=JSON.parse(snapshot.state),restored=0;
@@ -4077,11 +4147,11 @@ function importBackupData(data){
       var itemState=data.items[item.id],existingState=previousState[item.id];
       if(itemState&&typeof itemState==='object'&&!Array.isArray(itemState)){
         restored++;
-        nextState[item.id]={n:nonNegativeInt(itemState.n,0),tg:Math.max(1,nonNegativeInt(itemState.tg,item.tg||5))};
+        nextState[item.id]={n:nonNegativeInt(itemState.n,0),tg:nonNegativeInt(itemState.tg,nonNegativeInt(item.tg,5))};
       }else if(existingState&&typeof existingState==='object'&&!Array.isArray(existingState)){
-        nextState[item.id]={n:nonNegativeInt(existingState.n,0),tg:Math.max(1,nonNegativeInt(existingState.tg,item.tg||5))};
+        nextState[item.id]={n:nonNegativeInt(existingState.n,0),tg:nonNegativeInt(existingState.tg,nonNegativeInt(item.tg,5))};
       }else{
-        nextState[item.id]={n:0,tg:Math.max(1,nonNegativeInt(item.tg,5))};
+        nextState[item.id]={n:0,tg:nonNegativeInt(item.tg,5)};
       }
     });
     nextState._v=1;
@@ -4110,6 +4180,7 @@ function importBackupData(data){
   }
 }
 async function importBackupImages(data){
+  if(_dataRecoverySnapshot)throw new Error('本地存储恢复尚未完成，暂不允许导入图片。');
   if(!data||data.itemImages==null)return 0;
   if(window.HayDayCatalogMigration)data=HayDayCatalogMigration.migrateBackupData(data);
   if(typeof data.itemImages!=='object'||Array.isArray(data.itemImages))throw new Error('图片备份格式错误');
@@ -4117,6 +4188,7 @@ async function importBackupImages(data){
   return HayDayItemImages.mergeBackup(data.itemImages);
 }
 async function importBackupBundle(data){
+  if(_dataRecoverySnapshot)throw new Error('本地存储恢复尚未完成，请保持页面打开并先导出保护备份，暂不允许导入。');
   var imageSnapshot=null,imagesApplied=false,dataImported=false;
   try{
     data=validateImportedBackup(data);
@@ -4215,7 +4287,7 @@ function buildChainSummary(id){
   var it=im[id]; if(!it) return '';
   var totalT=totalChainTime(id); var depth=chainDepth(id);
   var h='<div class="chain-summary">';
-  h+='<span>⏱ 总耗时:'+(totalT>=3600?Math.round(totalT/3600)+'h'+Math.round(totalT%3600/60)+'m':Math.round(totalT/60)+'m')+'</span>';
+  h+='<span>⏱ 平均生产工作量≈'+fmt(totalT)+'/个</span>';
   h+='<span>🔗 层级:'+depth+'</span>';
   if(it.ing&&it.ing.length>0) h+='<span>📦 原料:'+it.ing.length+'种</span>';
   h+='</div>';
@@ -4276,7 +4348,7 @@ function renderHardest(){
 <div class="modal-row"><label for="emName">名称</label><input id="emName"></div>
 <div class="modal-row"><label for="emBldSearch">生产设备</label><div class="bld-wrap"><input id="emBldSearch" placeholder="搜索设备" class="ing-filter" autocomplete="off" aria-label="搜索生产设备" aria-controls="bldSuggestions" oncompositionstart="this._imeComposing=true" oncompositionend="this._imeComposing=false;filterBldOptions(this)" oninput="filterBldOptions(this)" onblur="hideBldSuggestions()"><div class="ing-suggestions" id="bldSuggestions" role="listbox"></div><select id="emBld" aria-label="生产设备"></select></div></div>
 <div class="modal-row"><span class="modal-field-label">生产时间</span><div style="display:flex;gap:4px;align-items:center;flex:1"><input id="emTimeH" type="number" min="0" placeholder="时" aria-label="生产时间小时" style="flex:1;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px;width:60px"><span style="font-size:12px;color:var(--muted)">时</span><input id="emTimeM" type="number" min="0" max="59" placeholder="分" aria-label="生产时间分钟" style="flex:1;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px;width:60px"><span style="font-size:12px;color:var(--muted)">分</span></div></div>
-<div class="modal-row"><label for="emTg">目标</label><input id="emTg" type="number" min="1" max="99"></div>
+<div class="modal-row"><label for="emTg">目标</label><input id="emTg" type="number" min="0" placeholder="0 表示不保留安全库存"></div>
 <div class="modal-section-title">物品图片</div>
 <div class="edit-image-control" id="editImageControl"></div>
 <div class="modal-section-title">原料配方</div>

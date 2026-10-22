@@ -79,6 +79,27 @@ async function testSyncRetry(browser) {
     check("同步失败后自动重试", attempts >= 2, `请求次数: ${attempts}`);
     check("同步成功后清空持久队列", state.local === "saved" && state.pending.length === 0 && state.persistedQueue === null, JSON.stringify(state));
 
+    const pendingWriteFailure = await syncPage.evaluate(() => {
+      const key = 'hd_atomic_pending_review';
+      localStorage.setItem(key, 'original');
+      const before = { value: localStorage.getItem(key), pending: JSON.stringify(_serverPending), stored: localStorage.getItem(SERVER_PENDING_STORAGE) };
+      const original = Storage.prototype.setItem;
+      let injected = false, message = '';
+      Storage.prototype.setItem = function (writtenKey, value) {
+        if (!injected && writtenKey === SERVER_PENDING_STORAGE) {
+          injected = true;
+          throw new Error('模拟同步队列存储失败');
+        }
+        return original.call(this, writtenKey, value);
+      };
+      try { persistText(key, 'not-committed'); } catch (error) { message = error.message; }
+      finally { Storage.prototype.setItem = original; }
+      return { injected, message, valueUnchanged: localStorage.getItem(key) === before.value,
+        pendingUnchanged: JSON.stringify(_serverPending) === before.pending,
+        storedUnchanged: localStorage.getItem(SERVER_PENDING_STORAGE) === before.stored };
+    });
+    check('同步队列持久化失败时业务数据与待发送队列一起回滚', pendingWriteFailure.injected && pendingWriteFailure.valueUnchanged && pendingWriteFailure.pendingUnchanged && pendingWriteFailure.storedUnchanged, JSON.stringify(pendingWriteFailure));
+
     const attemptsBeforeConflict = attempts;
     await syncPage.evaluate(() => {
       localStorage.setItem('hd_inv', '{"wheat":{"n":0}}');
@@ -232,6 +253,382 @@ async function testPublicShowcaseDefaults(browser) {
   }
 }
 
+// Every audit regression runs in its own temporary browser context. These tests
+// never use the user's browser profile or the repository's private data.json.
+async function withAuditPage(browser, callback) {
+  const context = await browser.newContext();
+  await context.addInitScript(() => localStorage.setItem('hd_last_backup', String(Date.now())));
+  const page = await context.newPage();
+  page.on('dialog', (dialog) => dialog.accept());
+  try {
+    await page.goto(FILE_URL, { waitUntil: 'networkidle' });
+    await callback(page);
+  } finally {
+    await context.close();
+  }
+}
+
+async function testAuditRegressions(browser) {
+  await withAuditPage(browser, async (page) => {
+    const targets = await page.evaluate(() => {
+      S.bread.tg = 77;
+      S.wheat.tg = 0;
+      S.milk.tg = 0;
+      const expected = D.items.map((item) => [item.id, gt(item.id)]);
+      fillTargets();
+      const filled = D.items.every((item) => gs(item.id) === gt(item.id));
+      const afterFill = D.items.map((item) => [item.id, gt(item.id)]);
+      resetAll();
+      return { filled, empty: D.items.every((item) => gs(item.id) === 0), expected, afterFill,
+        afterReset: D.items.map((item) => [item.id, gt(item.id)]) };
+    });
+    check('填满和清零只修改库存，完整保留用户目标和零目标', targets.filled && targets.empty &&
+      JSON.stringify(targets.expected) === JSON.stringify(targets.afterFill) &&
+      JSON.stringify(targets.expected) === JSON.stringify(targets.afterReset), JSON.stringify(targets));
+
+    const capacity = await page.evaluate(() => {
+      const targets = D.items.map((item) => gt(item.id));
+      sc('b', 8000); sc('s', 8000);
+      const barnCount = D.items.filter((item) => item.st === 'barn').length;
+      const siloCount = D.items.filter((item) => item.st.indexOf('silo') === 0).length;
+      const large = { barn: Number(document.getElementById('gtBarn').max), silo: Number(document.getElementById('gtSilo').max) };
+      sc('b', 100); sc('s', 100);
+      return { large, barnCount, siloCount,
+        small: { barn: Number(document.getElementById('gtBarn').max), silo: Number(document.getElementById('gtSilo').max) },
+        targetsUnchanged: JSON.stringify(targets) === JSON.stringify(D.items.map((item) => gt(item.id))) };
+    });
+    check('容量变更立即更新两仓目标上限而不改写单项目标', capacity.targetsUnchanged &&
+      capacity.large.barn === Math.max(1, Math.floor(8000 / capacity.barnCount)) &&
+      capacity.large.silo === Math.max(1, Math.floor(8000 / capacity.siloCount)) &&
+      capacity.small.barn === Math.max(1, Math.floor(100 / capacity.barnCount)) &&
+      capacity.small.silo === Math.max(1, Math.floor(100 / capacity.siloCount)), JSON.stringify(capacity));
+
+    const zeroTargets = await page.evaluate(async () => {
+      D.items.forEach((item) => { S[item.id] = { n: 0, tg: 0 }; });
+      S.bread.tg = 2;
+      sv();
+      const needs = computeRecursiveNeeds();
+      S.bread.tg = 0;
+      const historyId = recordEditHistory('零目标测试', 'bread');
+      const backup = await buildBackupData();
+      S.bread.tg = 9; S.wheat.tg = 9;
+      importBackupData(backup);
+      const imported = { bread: gt('bread'), wheat: gt('wheat') };
+      S.bread.tg = 4;
+      const restored = restoreEditHistory(historyId);
+      return { needs: { bread: needs.bread || 0, wheat: needs.wheat || 0, milk: needs.milk || 0 },
+        exported: { bread: backup.items.bread.tg, wheat: backup.items.wheat.tg }, imported, restored,
+        recovered: { bread: gt('bread'), wheat: gt('wheat') } };
+    });
+    check('零安全库存仍保留下游原料需求', zeroTargets.needs.bread === 2 && zeroTargets.needs.wheat === 6 && zeroTargets.needs.milk === 0, JSON.stringify(zeroTargets));
+    check('零目标在导出、导入和恢复记录中无损往返', zeroTargets.restored &&
+      Object.values(zeroTargets.exported).every((value) => value === 0) &&
+      Object.values(zeroTargets.imported).every((value) => value === 0) &&
+      Object.values(zeroTargets.recovered).every((value) => value === 0), JSON.stringify(zeroTargets));
+    await page.reload({ waitUntil: 'networkidle' });
+    check('重新启动不会把零目标强制改回默认库存', await page.evaluate(() => gt('bread') === 0 && gt('wheat') === 0));
+  });
+
+  await withAuditPage(browser, async (page) => {
+    const patches = await page.evaluate(() => {
+      saveEdits({ mod: { bread: { t: 777, ing: [{ i: 'wheat', q: 9 }] } }, add: [], del: [] });
+      applyEdits();
+      openEditModal('bread');
+      document.getElementById('emName').value = '只修改名称的面包';
+      saveItem();
+      const oldExplicit = JSON.parse(JSON.stringify(loadEdits().mod.bread));
+      const oldEffective = { t: im.bread.t, ing: im.bread.ing };
+      openEditModal('corn_bread');
+      document.getElementById('emName').value = '仅名称修改的玉米面包';
+      saveItem();
+      const newPatch = JSON.parse(JSON.stringify(loadEdits().mod.corn_bread));
+      return { oldExplicit, oldEffective, newPatch };
+    });
+    check('仅编辑名称保留旧显式配方和非整分钟生产时间', patches.oldExplicit.t === 777 &&
+      patches.oldExplicit.ing[0].q === 9 && patches.oldEffective.t === 777 && patches.oldEffective.ing[0].q === 9, JSON.stringify(patches));
+    check('新名称修改不冻结未修改的配方、时间、设备和目标', patches.newPatch.nameCN === '仅名称修改的玉米面包' &&
+      !['t', 'ing', 'bld', 'tg'].some((key) => Object.prototype.hasOwnProperty.call(patches.newPatch, key)), JSON.stringify(patches));
+  });
+
+  await withAuditPage(browser, async (page) => {
+    const invalidEdits = await page.evaluate(() => {
+      const cases = [
+        { id: 'emTimeH', value: '-1' },
+        { id: 'emTimeH', value: '1.5' },
+        { id: 'emTimeM', value: '-2' },
+        { id: 'emTimeM', value: '60' },
+        { id: 'emTg', value: '-1' },
+        { id: 'emTg', value: '1.5' },
+        { ingredient: { i: 'wheat', q: -1 } },
+        { ingredient: { i: 'wheat', q: 1.5 } },
+        { ingredient: { i: 'does_not_exist', q: 1 } },
+      ];
+      return cases.map((test) => {
+        openEditModal('bread');
+        const before = { edits: localStorage.getItem('hd_edits'), inventory: localStorage.getItem('hd_inv'), item: JSON.stringify(im.bread) };
+        if (test.id) document.getElementById(test.id).value = test.value;
+        else _ingRows = [test.ingredient];
+        let thrown = '';
+        try { saveItem(); } catch (error) { thrown = error.message; }
+        const result = { test, thrown, error: document.getElementById('emError').textContent,
+          unchanged: before.edits === localStorage.getItem('hd_edits') && before.inventory === localStorage.getItem('hd_inv') && before.item === JSON.stringify(im.bread),
+          staysOpen: !document.getElementById('editModal').classList.contains('hidden') };
+        closeEditModal();
+        return result;
+      });
+    });
+    check('编辑拒绝负数、小数、越界时间和无效原料且不写用户数据', invalidEdits.every((entry) => entry.unchanged && entry.staysOpen && Boolean(entry.error) && !entry.thrown), JSON.stringify(invalidEdits));
+  });
+
+  await withAuditPage(browser, async (page) => {
+    const derived = await page.evaluate(() => {
+      D.items.forEach((item) => { S[item.id] = { n: 0, tg: 0 }; });
+      S.bread.tg = 5; S.wheat.n = 100;
+      sv(); renderAll();
+      switchSidebarTab('priority', document.querySelector('.tab[data-tab="priority"]'));
+      const neededBefore = document.getElementById('buyItems').textContent;
+      ss('bread', 5);
+      const afterStock = document.getElementById('buyItems').textContent;
+      st('bread', 8);
+      const afterTarget = document.getElementById('buyItems').textContent;
+      const hardestBeforeEdit = document.getElementById('hardestItems').innerHTML;
+      openEditModal('bread');
+      document.getElementById('emName').value = '实时建议测试面包';
+      document.getElementById('emTimeH').value = '99';
+      document.getElementById('emTimeM').value = '0';
+      saveItem();
+      const hardestAfterEdit = document.getElementById('hardestItems').innerHTML;
+      renderHardest();
+      return { neededBefore, afterStock, afterTarget,
+        buyAfterEdit: document.getElementById('buyItems').textContent,
+        hardestBeforeEdit, hardestAfterEdit,
+        freshlyCalculatedHardest: document.getElementById('hardestItems').innerHTML };
+    });
+    check('优先级模式下库存和目标变更同步刷新购买建议', derived.neededBefore.includes('缺5个') &&
+      derived.afterStock.includes('无需购买') && derived.afterTarget.includes('缺3个'), JSON.stringify(derived));
+    check('名称和生产时间编辑同步刷新建议与难度榜', derived.buyAfterEdit.includes('实时建议测试面包') &&
+      derived.hardestAfterEdit !== derived.hardestBeforeEdit &&
+      derived.hardestAfterEdit === derived.freshlyCalculatedHardest, JSON.stringify(derived));
+    const emptyPlan = await page.evaluate(() => {
+      switchSidebarTab('plan', document.querySelector('.tab[data-tab="plan"]'));
+      const before = document.getElementById('buyItems').textContent;
+      D.items.forEach((item) => { S[item.id].n = 1000000; });
+      calcProductionPlan();
+      return { before, needsEmpty: Object.values(computeRecursiveNeeds()).every((quantity) => quantity === 0),
+        plan: document.getElementById('planResults').textContent,
+        buy: document.getElementById('buyItems').textContent,
+        cards: document.querySelectorAll('#buyItems .buy-card').length };
+    });
+    check('生产计划变为空结果时同步清除旧购买建议', emptyPlan.before.includes('缺3个') && emptyPlan.needsEmpty &&
+      emptyPlan.plan.includes('库存充足') && emptyPlan.buy.includes('无需购买') && emptyPlan.cards === 0, JSON.stringify(emptyPlan));
+  });
+
+  await withAuditPage(browser, async (page) => {
+    const production = await page.evaluate(() => {
+      D.items.forEach((item) => { S[item.id] = { n: 0, tg: 0 }; });
+      S.corn.n = 1; S.soyabean.n = 2; S.cow_feed.tg = 3;
+      sv(); renderAll(); calcProductionPlan();
+      const plan = Array.from(document.querySelectorAll('.plan-building')).find((group) => group.textContent.includes('饲料厂'));
+      const time = plan?.querySelector('.plan-bld-time')?.textContent || '';
+      const workloadLabel = plan?.querySelector('.plan-bld-meta')?.textContent || '';
+      const expectedOneBatchTime = fmt(im.cow_feed.t);
+      completeProduction('cow_feed', 3);
+      const completed = { corn: gs('corn'), soyabean: gs('soyabean'), feed: gs('cow_feed') };
+      const undo = document.querySelector('#toast .toast-action');
+      if (undo) undo.click();
+      return { time, workloadLabel, expectedOneBatchTime, completed, undoAvailable: Boolean(undo), recovered: { corn: gs('corn'), soyabean: gs('soyabean'), feed: gs('cow_feed'), target: gt('cow_feed') } };
+    });
+    check('生产计划一批工作量不会按个人设备数缩短', production.workloadLabel.includes('工作量') && production.time === production.expectedOneBatchTime, JSON.stringify(production));
+    check('饲料入库按批扣原料且可撤销恢复数量和目标', production.undoAvailable &&
+      production.completed.corn === 0 && production.completed.soyabean === 0 && production.completed.feed === 3 &&
+      production.recovered.corn === 1 && production.recovered.soyabean === 2 && production.recovered.feed === 0 && production.recovered.target === 3, JSON.stringify(production));
+  });
+
+  await withAuditPage(browser, async (page) => {
+    const explicitSources = await page.evaluate(() => {
+      saveEdits({ mod: { milk: { ing: [{ i: 'cow_feed', q: 2 }] }, fish_fillet: { ing: [{ i: 'green_lure', q: 2 }] } }, add: [], del: [] });
+      applyEdits();
+      const network = buildRelationsModel();
+      const milk = HayDayPlannerCore.simulateProductionDemand(network, 'milk', 1, {}, { batchOutputs: RELATION_BATCH_OUTPUTS });
+      const fish = HayDayPlannerCore.simulateProductionDemand(network, 'fish_fillet', 1, {}, { batchOutputs: RELATION_BATCH_OUTPUTS });
+      return { milkEdges: network.ingredientsById.milk.map((edge) => ({ to: edge.to, q: edge.q })),
+        fishEdges: network.ingredientsById.fish_fillet.map((edge) => ({ to: edge.to, q: edge.q })),
+        feedRequested: milk.totalsById.cow_feed?.requested,
+        lureRequested: fish.totalsById.green_lure?.requested };
+    });
+    check('用户明确来源配方优先，不与内置饲料或捕鱼来源重复叠加', explicitSources.milkEdges.length === 1 &&
+      explicitSources.milkEdges[0].to === 'cow_feed' && explicitSources.milkEdges[0].q === 2 &&
+      explicitSources.fishEdges.length === 1 && explicitSources.fishEdges[0].to === 'green_lure' && explicitSources.fishEdges[0].q === 2 &&
+      explicitSources.feedRequested === 2 && explicitSources.lureRequested === 2, JSON.stringify(explicitSources));
+  });
+
+  await withAuditPage(browser, async (page) => {
+    const failures = await page.evaluate(() => {
+      const state = () => ({ edits: localStorage.getItem('hd_edits'), inv: localStorage.getItem('hd_inv'), checked: localStorage.getItem('hd_checked'), S: JSON.stringify(S), bread: JSON.stringify(im.bread), pending: JSON.stringify(_serverPending) });
+      const failNextWrite = (key, action) => {
+        const original = Storage.prototype.setItem;
+        let injected = false, thrown = '';
+        Storage.prototype.setItem = function (writtenKey, value) {
+          if (!injected && writtenKey === key) { injected = true; throw new Error('模拟存储提交失败'); }
+          return original.call(this, writtenKey, value);
+        };
+        try { action(); } catch (error) { thrown = error.message; }
+        finally { Storage.prototype.setItem = original; }
+        return { injected, thrown };
+      };
+      openEditModal('bread');
+      document.getElementById('emName').value = '不能半提交的面包';
+      document.getElementById('emTg').value = String(gt('bread') + 1);
+      const saveBefore = state();
+      const saving = failNextWrite('hd_inv', () => saveItem());
+      const saveUnchanged = JSON.stringify(state()) === JSON.stringify(saveBefore);
+      closeEditModal();
+      const edits = loadEdits();
+      edits.add = (edits.add || []).concat([{ id: 'custom_atomic_delete', nameCN: '删除原子性测试', bld: 'bakery', ing: [], t: 60, tg: 0, st: 'barn', emoji: '📦' }]);
+      saveEdits(edits); applyEdits();
+      saveChecked({ custom_atomic_delete: true });
+      S.custom_atomic_delete = { n: 4, tg: 0 }; sv();
+      openEditModal('custom_atomic_delete');
+      const deleteBefore = state();
+      const deleting = failNextWrite('hd_checked', () => deleteItem());
+      const deleteUnchanged = JSON.stringify(state()) === JSON.stringify(deleteBefore) && Boolean(im.custom_atomic_delete);
+      closeEditModal();
+      const history = recordEditHistory('恢复原子性测试', 'bread');
+      const changed = loadEdits(); changed.mod = changed.mod || {}; changed.mod.bread = { nameCN: '恢复前保留名称' };
+      saveEdits(changed); applyEdits();
+      const restoreBefore = state();
+      const restoring = failNextWrite('hd_inv', () => restoreEditHistory(history));
+      const restoreUnchanged = JSON.stringify(state()) === JSON.stringify(restoreBefore);
+      return { saving, saveUnchanged, deleting, deleteUnchanged, restoring, restoreUnchanged };
+    });
+    check('编辑提交中途失败时物品和库存整体回滚', failures.saving.injected && failures.saveUnchanged, JSON.stringify(failures));
+    check('删除和恢复中途失败时用户数据整体回滚', failures.deleting.injected && failures.deleteUnchanged && failures.restoring.injected && failures.restoreUnchanged, JSON.stringify(failures));
+  });
+
+  await withAuditPage(browser, async (page) => {
+    const undoSafety = await page.evaluate(() => {
+      S.bread = { n: 0, tg: 10 }; sv();
+      ss('bread', 7);
+      const undoStock = _toastAction;
+      const failUndoWrite = (action) => {
+        const before = { memory: JSON.stringify(S), stored: localStorage.getItem('hd_inv') };
+        const original = Storage.prototype.setItem;
+        let injected = false, thrown = '';
+        Storage.prototype.setItem = function (key, value) {
+          if (!injected && key === 'hd_inv') { injected = true; throw new Error('模拟撤销库存写入失败'); }
+          return original.call(this, key, value);
+        };
+        try { action(); } catch (error) { thrown = error.message; }
+        finally { Storage.prototype.setItem = original; }
+        return { injected, thrown, memoryUnchanged: JSON.stringify(S) === before.memory,
+          storedUnchanged: localStorage.getItem('hd_inv') === before.stored,
+          message: document.getElementById('toast').textContent };
+      };
+      const stockFailure = failUndoWrite(undoStock);
+      st('bread', 4);
+      const undoTarget = _toastAction;
+      const targetFailure = failUndoWrite(undoTarget);
+      const beforeLock = { memory: JSON.stringify(S), stored: localStorage.getItem('hd_inv') };
+      _dataRecoverySnapshot = captureImportSnapshot();
+      let stockLockMessage = '', targetLockMessage = '';
+      try {
+        undoStock();
+        stockLockMessage = document.getElementById('toast').textContent;
+        undoTarget();
+        targetLockMessage = document.getElementById('toast').textContent;
+      } finally { _dataRecoverySnapshot = null; }
+      const lockUnchanged = JSON.stringify(S) === beforeLock.memory && localStorage.getItem('hd_inv') === beforeLock.stored;
+      ss('bread', 8);
+      const afterNewStock = { memory: JSON.stringify(S), stored: localStorage.getItem('hd_inv') };
+      undoStock();
+      const newStockPreserved = JSON.stringify(S) === afterNewStock.memory && localStorage.getItem('hd_inv') === afterNewStock.stored;
+      const staleStockMessage = document.getElementById('toast').textContent;
+      st('bread', 6);
+      const afterNewTarget = { memory: JSON.stringify(S), stored: localStorage.getItem('hd_inv') };
+      undoTarget();
+      return { stockFailure, targetFailure, lockUnchanged, stockLockMessage, targetLockMessage,
+        newStockPreserved, newTargetPreserved: JSON.stringify(S) === afterNewTarget.memory && localStorage.getItem('hd_inv') === afterNewTarget.stored,
+        staleStockMessage, staleTargetMessage: document.getElementById('toast').textContent,
+        stock: gs('bread'), target: gt('bread') };
+    });
+    check('库存和目标撤销写入失败时保持当前内存及持久数据', [undoSafety.stockFailure, undoSafety.targetFailure].every((failure) =>
+      failure.injected && !failure.thrown && failure.memoryUnchanged && failure.storedUnchanged && failure.message.includes('撤销失败')), JSON.stringify(undoSafety));
+    check('存储恢复锁存在时撤销不会先修改内存', undoSafety.lockUnchanged && undoSafety.stockLockMessage.includes('撤销失败') &&
+      undoSafety.targetLockMessage.includes('撤销失败'), JSON.stringify(undoSafety));
+    check('旧撤销回调不会覆盖后来继续修改的库存和目标', undoSafety.newStockPreserved && undoSafety.newTargetPreserved &&
+      undoSafety.stock === 8 && undoSafety.target === 6 && undoSafety.staleStockMessage.includes('未覆盖新数据') &&
+      undoSafety.staleTargetMessage.includes('未覆盖新数据'), JSON.stringify(undoSafety));
+  });
+
+  await withAuditPage(browser, async (page) => {
+    const persistentFailure = await page.evaluate(async () => {
+      saveEdits({ mod: { bread: { nameCN: '持续写入失败前的面包', t: 777, ing: [{ i: 'wheat', q: 9 }] } }, add: [], del: [] });
+      saveChecked({ bread: true });
+      persistJson('hd_order', ['bakery', 'sugar_mill']);
+      persistJson('hd_filter_order', [{ st: '', bld: 'bakery' }]);
+      applyEdits();
+      S.bread = { n: 12, tg: 7 }; sv();
+      const beforeBackup = await buildBackupData();
+      const originalMemory = JSON.stringify(S), originalItem = JSON.stringify(im.bread);
+      const protectedKeys = ['hd_inv', 'hd_checked', 'hd_order', 'hd_filter_order'];
+      const originalValues = Object.fromEntries(protectedKeys.map((key) => [key, localStorage.getItem(key)]));
+      openEditModal('bread');
+      document.getElementById('emName').value = '不允许持久化的面包';
+      document.getElementById('emTg').value = '99';
+      const originalSet = Storage.prototype.setItem, originalRemove = Storage.prototype.removeItem;
+      const originalRestore = restoreImportSnapshot;
+      let editsCommitted = false, editWrites = 0, inventoryWrites = 0, inventoryWritesDuringRestore = 0, restoring = false, callbackRan = false, commitBlocked = '', persistBlocked = '';
+      const removedProtectedKeys = [];
+      restoreImportSnapshot = function (snapshot) { restoring = true; return originalRestore(snapshot); };
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'hd_edits') {
+          editWrites++;
+          if (editsCommitted) throw new Error('持续拒绝恢复编辑数据');
+          originalSet.call(this, key, value);
+          editsCommitted = true;
+          return;
+        }
+        if (key === 'hd_inv') {
+          inventoryWrites++;
+          if (restoring) inventoryWritesDuringRestore++;
+          throw new Error('持续拒绝库存写入');
+        }
+        return originalSet.call(this, key, value);
+      };
+      Storage.prototype.removeItem = function (key) {
+        if (protectedKeys.includes(key)) removedProtectedKeys.push(key);
+        return originalRemove.call(this, key);
+      };
+      let backup, recovery, memoryRestored, itemRestored;
+      try {
+        saveItem();
+        recovery = Boolean(_dataRecoverySnapshot);
+        memoryRestored = JSON.stringify(S) === originalMemory;
+        itemRestored = JSON.stringify(im.bread) === originalItem;
+        backup = await buildBackupData();
+        try { commitAppDataMutation(() => { callbackRan = true; }); } catch (error) { commitBlocked = error.message; }
+        try { persistText('hd_inv', 'must-not-write'); } catch (error) { persistBlocked = error.message; }
+      } finally {
+        Storage.prototype.setItem = originalSet;
+        Storage.prototype.removeItem = originalRemove;
+        restoreImportSnapshot = originalRestore;
+      }
+      return { editsCommitted, editWrites, inventoryWrites, inventoryWritesDuringRestore, recovery, memoryRestored, itemRestored,
+        untouchedKeys: protectedKeys.every((key) => localStorage.getItem(key) === originalValues[key]), removedProtectedKeys,
+        editsExported: JSON.stringify(backup?.edits) === JSON.stringify(beforeBackup.edits),
+        inventoryExported: JSON.stringify(backup?.items) === JSON.stringify(beforeBackup.items),
+        checkedExported: JSON.stringify(backup?.checked) === JSON.stringify(beforeBackup.checked),
+        callbackRan, commitBlocked, persistBlocked };
+    });
+    check('持续写入失败时不删除未变化的数据并恢复原内存状态', persistentFailure.editsCommitted && persistentFailure.editWrites >= 2 &&
+      persistentFailure.inventoryWrites >= 1 && persistentFailure.inventoryWritesDuringRestore === 0 && persistentFailure.untouchedKeys && persistentFailure.removedProtectedKeys.length === 0 &&
+      persistentFailure.memoryRestored && persistentFailure.itemRestored, JSON.stringify(persistentFailure));
+    check('回滚受阻时保留保护快照供完整导出并禁止后续写入', persistentFailure.recovery && persistentFailure.editsExported &&
+      persistentFailure.inventoryExported && persistentFailure.checkedExported && !persistentFailure.callbackRan &&
+      Boolean(persistentFailure.commitBlocked) && Boolean(persistentFailure.persistBlocked), JSON.stringify(persistentFailure));
+  });
+}
+
 async function run() {
   console.log("=== 卡通农场 UI 测试 ===\n");
 
@@ -264,8 +661,7 @@ async function run() {
     const staticRuntimeState = await page.evaluate(() => ({
       pinyinLoaded: typeof pinyinPro !== 'undefined' && _pyFL('小麦') === 'xm',
       handPiesIcon: ICONS.hand_pies,
-      lambMultiplier: PROD_MULTIPLIERS.lamb_chop,
-      staleMuttonMultiplier: Object.prototype.hasOwnProperty.call(PROD_MULTIPLIERS,'mutton'),
+      hasPersonalParallelMultipliers: typeof PROD_MULTIPLIERS !== 'undefined',
       duckFeatherBuilding: D.items.find((item) => item.id === 'duck_feather')?.bld,
       lobsterTailBuilding: D.items.find((item) => item.id === 'lobster_tail')?.bld,
       fanPolicyUrl: document.querySelector('.legal-note a')?.href,
@@ -273,7 +669,7 @@ async function run() {
     }));
     check("静态发布资源包含可用的拼音运行时", staticRuntimeState.pinyinLoaded, JSON.stringify(staticRuntimeState));
     check("手抓酥皮派使用自己的专用图片", staticRuntimeState.handPiesIcon === 'icons/hand_pies.png', JSON.stringify(staticRuntimeState));
-    check("羊排来源倍率使用实际物品编号", staticRuntimeState.lambMultiplier === 10 && !staticRuntimeState.staleMuttonMultiplier, JSON.stringify(staticRuntimeState));
+    check("生产估算不再硬编码个人农场的并行数量", !staticRuntimeState.hasPersonalParallelMultipliers, JSON.stringify(staticRuntimeState));
     check("鸭毛和龙虾尾关联各自的专用设备", staticRuntimeState.duckFeatherBuilding === 'duck_salon' && staticRuntimeState.lobsterTailBuilding === 'lobster_pool', JSON.stringify(staticRuntimeState));
     const specialInventoryCards = await page.evaluate(() => ({
       duck: Boolean(document.querySelector('.item-tile[data-id="duck_feather"]')),
@@ -996,10 +1392,6 @@ async function run() {
     });
     check("物品清单在右侧标签正下方", itemListLayout.sameSide && itemListLayout.belowTab, JSON.stringify(itemListLayout));
     check("物品清单保持粮仓货仓两栏", itemListLayout.columns === 2, JSON.stringify(itemListLayout));
-    const userDataBeforeImage = await page.evaluate(() => ({
-      edits: localStorage.getItem('hd_edits'),
-      inventory: localStorage.getItem('hd_inv'),
-    }));
     await page.click('#itemsList .items-review-entry button');
     const reviewWorkspace = await page.evaluate(() => ({
       visible: !document.querySelector('#dataReviewPanel').hidden,
@@ -1075,6 +1467,10 @@ async function run() {
     }));
     check("清空恢复记录不改动物品和库存", editHistoryCleared.historyCount === 0 && editHistoryCleared.edits === editHistoryClearBefore.edits && editHistoryCleared.inventory === editHistoryClearBefore.inventory && editHistoryCleared.name === editHistoryClearBefore.name, JSON.stringify(editHistoryCleared));
     await page.evaluate(() => setDataReviewFilter('all'));
+    const userDataBeforeImage = await page.evaluate(() => ({
+      edits: localStorage.getItem('hd_edits'),
+      inventory: localStorage.getItem('hd_inv'),
+    }));
     await page.evaluate(() => chooseItemImage('bread'));
     const imageInput = page.locator('input[type="file"][accept*="image/png"]');
     check("上传按钮只接受常见图片格式", await imageInput.count() === 1);
@@ -1267,15 +1663,17 @@ async function run() {
         mod: {
           peanut_milkshake: { nameCN: "花生奶昔", bld: "milkshake_bar", t: 5100, ing: [{ i: "peanut", q: 1 }] },
           fish_and_chips: { nameCN: "旧名称", bld: "deep_fryer", t: 4560, ing: [{ i: "fish_fillet", q: 2 }] },
+          cacao: { nameCN: "可�可", emoji: "??", t: 777, ing: [{ i: "milk", q: 8 }] },
         },
         add: [],
         del: [],
       }));
       const edits = loadEdits();
-      return { peanut: edits.mod.peanut_milkshake, fish: edits.mod.fish_and_chips };
+      return { peanut: edits.mod.peanut_milkshake, fish: edits.mod.fish_and_chips, cacao: edits.mod.cacao };
     });
     check("历史迁移保留人工时间和配方", migrationState.peanut.t === 5100 && migrationState.peanut.ing.length === 1 && migrationState.fish.t === 4560 && migrationState.fish.ing.length === 1, JSON.stringify(migrationState));
-    check("历史迁移仅修正名称和设备", migrationState.peanut.bld === "ice_cream_maker" && migrationState.fish.bld === "bbq_grill" && migrationState.fish.nameCN === "炸鱼薯条", JSON.stringify(migrationState));
+    check("历史迁移不覆盖人工名称和设备", migrationState.peanut.bld === "milkshake_bar" && migrationState.fish.bld === "deep_fryer" && migrationState.fish.nameCN === "旧名称", JSON.stringify(migrationState));
+    check("异常历史名称或备用图标不会删除用户整份配方修改", migrationState.cacao?.nameCN === "可�可" && migrationState.cacao?.t === 777 && migrationState.cacao?.ing[0]?.q === 8, JSON.stringify(migrationState));
 
     const importState = await page.evaluate(() => {
       if(!S.wheat)S.wheat={n:0,tg:(im.wheat&&im.wheat.tg)||5};
@@ -1509,6 +1907,7 @@ async function run() {
 
     await testPublicShowcaseDefaults(browser);
     await testSyncRetry(browser);
+    await testAuditRegressions(browser);
 
     if (results.failed > 0) {
       await page.screenshot({ path: SNAPSHOT_PATH, fullPage: false });

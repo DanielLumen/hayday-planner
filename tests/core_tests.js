@@ -113,6 +113,56 @@ const needs = core.calculateNeeds(items, {
 });
 
 assert.deepEqual(needs, { sandwich: 1, bread: 5, wheat: 5 });
+assert.deepEqual(core.calculateNeeds(items, {
+  wheat: { stock: 0, target: 0 },
+  bread: { stock: 0, target: 0 },
+  sandwich: { stock: 0, target: 0 },
+}), { sandwich: 0, bread: 0, wheat: 0 });
+assert.deepEqual(core.rankShortages(items, {
+  wheat: { stock: 0, target: 0 },
+  bread: { stock: 0, target: 0 },
+  sandwich: { stock: 0, target: 0 },
+}), []);
+assert.deepEqual(core.calculateNeeds(items, {
+  wheat: { stock: 0, target: 0 },
+  bread: { stock: 0, target: 0 },
+  sandwich: { stock: 0, target: 1 },
+}), { sandwich: 1, bread: 2, wheat: 6 });
+assert.deepEqual(core.calculateNeeds([{ id: "raw", ing: [] }], {
+  raw: { stock: 0 },
+}), { raw: 1 });
+
+const duplicateIngredientItems = [
+  { id: "wheat", ing: [] },
+  { id: "bread", ing: [{ i: "wheat", q: "2" }, { i: "wheat", q: "3" }] },
+];
+assert.deepEqual(core.calculateNeeds(duplicateIngredientItems, {
+  wheat: { stock: 0, target: 0 },
+  bread: { stock: 0, target: 2 },
+}), { bread: 2, wheat: 10 });
+assert.equal(core.rankShortages(duplicateIngredientItems, {
+  wheat: { stock: 0, target: 0 },
+  bread: { stock: 0, target: 2 },
+}).find(({ id }) => id === "wheat").useCount, 1);
+
+assert.deepEqual(core.estimateProductionWorkload([
+  { id: "bread", neededBatches: 1, time: 600, slots: 9 },
+]), { batches: 1, seconds: 600, longestBatchSeconds: 600 });
+assert.deepEqual(core.estimateProductionWorkload([
+  { id: "bread", neededBatches: 2, time: 600 },
+  { id: "cookie", neededBatches: 3, time: 900 },
+]), { batches: 5, seconds: 3900, longestBatchSeconds: 900 });
+assert.deepEqual(core.estimateProductionWorkload([
+  { id: "cow_feed", shortage: 5, t: 600 },
+  { id: "unused", shortage: 0, t: 3600 },
+], { batchOutputs: { cow_feed: 3 } }), {
+  batches: 2, seconds: 1200, longestBatchSeconds: 600,
+});
+assert.deepEqual(core.estimateProductionWorkload([
+  null,
+  { id: "invalid", neededBatches: 1, time: Infinity },
+  { id: "invalid", neededBatches: -1, time: 600 },
+]), { batches: 1, seconds: 0, longestBatchSeconds: 0 });
 assert.deepEqual(
   core.calculateNeeds(
     [
@@ -254,6 +304,16 @@ assert.deepEqual(network.cycles, [
   { ids: ["cycle_a", "cycle_b"], path: ["cycle_a", "cycle_b", "cycle_a"] },
 ]);
 assert.deepEqual(network.unrootedIds, ["cycle_a", "cycle_b"]);
+
+const overlappingCycleNetwork = core.analyzeProductionNetwork([
+  { id: "a", ing: [{ i: "b", q: 1 }, { i: "c", q: 1 }] },
+  { id: "b", ing: [{ i: "a", q: 1 }] },
+  { id: "c", ing: [{ i: "b", q: 1 }] },
+  { id: "cycle_consumer", ing: [{ i: "a", q: 1 }] },
+]);
+assert.deepEqual(overlappingCycleNetwork.nodes.filter(({ inCycle }) => inCycle).map(({ id }) => id),
+  ["a", "b", "c"]);
+assert.equal(overlappingCycleNetwork.nodes.find(({ id }) => id === "cycle_consumer").inCycle, false);
 
 const flowItems = [
   { id: "corn", bld: "field", ing: [] },
@@ -453,17 +513,63 @@ const cycleDemand = core.simulateProductionDemand(network, "cycle_a", 1, {});
 assert.deepEqual(cycleDemand.cycles, [["cycle_a", "cycle_b", "cycle_a"]]);
 assert.equal(cycleDemand.shortages.some(({ id, shortage }) => id === "cycle_a" && shortage === 1), true);
 
-const appendedNetwork = core.analyzeProductionNetwork(
+const selfBatchCycleNetwork = core.analyzeProductionNetwork([
+  { id: "cyclic_feed", bld: "feed_mill", ing: [{ i: "cyclic_feed", q: 1 }] },
+]);
+const selfBatchCycleDemand = core.simulateProductionDemand(selfBatchCycleNetwork, "cyclic_feed", 1, {}, {
+  batchOutputs: { cyclic_feed: 3 },
+});
+assert.deepEqual(selfBatchCycleDemand.cycles, [["cyclic_feed", "cyclic_feed"]]);
+assert.equal(selfBatchCycleDemand.totalsById.cyclic_feed.shortage, 1);
+assert.equal(selfBatchCycleDemand.totalsById.cyclic_feed.surplus, 0);
+assert.equal(selfBatchCycleDemand.inventoryAfter.cyclic_feed, 0);
+
+const mutualBatchCycleNetwork = core.analyzeProductionNetwork([
+  { id: "left_batch", bld: "feed_mill", ing: [{ i: "right_batch", q: 1 }] },
+  { id: "right_batch", bld: "feed_mill", ing: [{ i: "left_batch", q: 1 }] },
+  { id: "cycle_root", ing: [{ i: "left_batch", q: 1 }, { i: "right_batch", q: 1 }] },
+]);
+const mutualBatchCycleDemand = core.simulateProductionDemand(mutualBatchCycleNetwork, "cycle_root", 1, {}, {
+  batchOutputs: { left_batch: 3, right_batch: 3 },
+});
+assert.equal(mutualBatchCycleDemand.cycles.length, 2);
+assert.equal(mutualBatchCycleDemand.inventoryAfter.left_batch, 0);
+assert.equal(mutualBatchCycleDemand.inventoryAfter.right_batch, 0);
+
+const recipeOverrideNetwork = core.analyzeProductionNetwork(
   [{ id: "raw_a", ing: [] }, { id: "raw_b", ing: [] }, { id: "product", ing: [{ i: "raw_a", q: 2 }] }],
-  { relationsById: { product: [{ i: "raw_b", q: 3, label: "补充来源" }] } },
+  { relationsById: { product: [{ i: "raw_a", q: 1 }, { i: "raw_b", q: 3, label: "默认来源" }] } },
 );
 assert.deepEqual(
-  appendedNetwork.ingredientsById.product.map(({ to, q, origin }) => ({ to, q, origin })),
-  [
-    { to: "raw_a", q: 2, origin: "recipe" },
-    { to: "raw_b", q: 3, origin: "overlay" },
-  ],
+  recipeOverrideNetwork.ingredientsById.product.map(({ to, q, origin }) => ({ to, q, origin })),
+  [{ to: "raw_a", q: 2, origin: "recipe" }],
 );
+assert.equal(core.simulateProductionDemand(recipeOverrideNetwork, "product", 1, { raw_a: 2 })
+  .totalsById.raw_a.requested, 2);
+
+const fallbackNetwork = core.analyzeProductionNetwork(
+  [{ id: "raw_a", ing: [] }, { id: "raw_b", ing: [] }, { id: "product", ing: [] }],
+  { relationsById: { product: [
+    { i: "raw_a", q: 1, mode: "alternative" },
+    { i: "raw_b", q: 2, mode: "alternative" },
+  ] } },
+);
+assert.deepEqual(fallbackNetwork.ingredientsById.product.map(({ to }) => to), ["raw_a", "raw_b"]);
+assert.deepEqual(core.simulateProductionDemand(fallbackNetwork, "product", 1, { raw_b: 2 }).alternatives,
+  [{ from: "product", to: "raw_b", quantity: 2, optionCount: 2 }]);
+
+const explicitRecipeFlow = core.analyzeBuildingFlow([
+  { id: "feed", bld: "feed_mill", ing: [] },
+  { id: "alternate", bld: "alternate_source", ing: [] },
+  { id: "milk", bld: "animal_area", ing: [{ i: "feed", q: 2 }] },
+], [
+  { id: "feed_mill" }, { id: "alternate_source" }, { id: "animal_area" },
+], { relationsById: { milk: [{ i: "feed", q: 1 }, { i: "alternate", q: 1 }] } });
+assert.deepEqual(explicitRecipeFlow.edges.map(({ from, to, weight, recipeUses, sourceUses }) =>
+  ({ from, to, weight, recipeUses, sourceUses })), [
+  { from: "feed_mill", to: "animal_area", weight: 1, recipeUses: 1, sourceUses: 0 },
+]);
+assert.equal(explicitRecipeFlow.edges[0].relations[0].quantity, 2);
 
 const graphLayout = core.layoutProductionNetwork(network, { rowsPerColumn: 2 });
 assert.equal(graphLayout.positionedById.cake.depth, 0);
@@ -506,5 +612,41 @@ assert.deepEqual(
   groupedLayout.nodes.filter((node) => node.depth === 0).map((node) => node.id),
   ["green_lure", "red_lure", "fishing_net"],
 );
+
+// Deterministic DAG samples exercise shared inventory and batch surplus reuse.
+let demandSeed = 90210;
+function demandRandom(maximum) {
+  demandSeed = (Math.imul(demandSeed, 1664525) + 1013904223) >>> 0;
+  return demandSeed % maximum;
+}
+for (let trial = 0; trial < 150; trial += 1) {
+  const sampleItems = Array.from({ length: 8 }, (_, index) => ({
+    id: `item_${index}`, bld: `machine_${index}`, t: 60,
+    ing: Array.from({ length: index }, (_, raw) => raw)
+      .filter(() => demandRandom(3) === 0)
+      .map((raw) => ({ i: `item_${raw}`, q: 1 + demandRandom(3) })),
+  }));
+  const sampleInventory = Object.fromEntries(sampleItems.map((item) => [item.id, demandRandom(5)]));
+  const inventoryBefore = JSON.stringify(sampleInventory);
+  const sampleOutputs = Object.fromEntries(sampleItems.map((item) => [item.id, 1 + demandRandom(3)]));
+  const sampleResult = core.simulateProductionDemand(core.analyzeProductionNetwork(sampleItems),
+    "item_7", 1 + demandRandom(9), sampleInventory, { batchOutputs: sampleOutputs });
+  assert.equal(JSON.stringify(sampleInventory), inventoryBefore);
+  assert.deepEqual(sampleResult.cycles, []);
+  assert.deepEqual(sampleResult.shortages, []);
+  for (const available of Object.values(sampleResult.inventoryAfter)) {
+    assert.equal(available >= 0 && Number.isInteger(available), true);
+  }
+  const expectedRequests = { item_7: sampleResult.quantity };
+  for (const task of sampleResult.tasks) {
+    assert.equal(task.produced, task.batches * sampleOutputs[task.id]);
+    for (const ingredient of task.item.ing) {
+      expectedRequests[ingredient.i] = (expectedRequests[ingredient.i] || 0) + task.batches * ingredient.q;
+    }
+  }
+  for (const [id, total] of Object.entries(sampleResult.totalsById)) {
+    assert.equal(total.requested, expectedRequests[id] || 0);
+  }
+}
 
 console.log("core tests passed");

@@ -20,6 +20,40 @@
     return Number.isFinite(quantity) && quantity > 0 ? quantity : fallback;
   }
 
+  function targetQuantity(value) {
+    const quantity = Number.parseInt(value, 10);
+    return Number.isFinite(quantity) ? Math.max(0, quantity) : 1;
+  }
+
+  function estimateProductionWorkload(candidates, options) {
+    const settings = options && typeof options === "object" ? options : {};
+    const batchOutputs = settings.batchOutputs && typeof settings.batchOutputs === "object"
+      ? settings.batchOutputs
+      : {};
+    let batches = 0;
+    let seconds = 0;
+    let longestBatchSeconds = 0;
+    for (const candidate of Array.isArray(candidates) ? candidates : []) {
+      if (!candidate || typeof candidate !== "object") continue;
+      const outputPerBatch = Math.max(1, Number.parseInt(batchOutputs[candidate.id], 10) || 1);
+      const shortage = Number(candidate.shortage);
+      const requestedBatches = Number(candidate.neededBatches);
+      const batchCount = Number.isFinite(requestedBatches) && requestedBatches >= 0
+        ? Math.ceil(requestedBatches)
+        : Number.isFinite(shortage) && shortage > 0
+          ? Math.ceil(shortage / outputPerBatch)
+          : 0;
+      const requestedTime = Number(candidate.time == null ? candidate.t : candidate.time);
+      const batchSeconds = Number.isFinite(requestedTime) ? Math.max(0, requestedTime) : 0;
+      batches += batchCount;
+      seconds += batchCount * batchSeconds;
+      if (batchCount) longestBatchSeconds = Math.max(longestBatchSeconds, batchSeconds);
+    }
+    // This is single-machine work, not a completion forecast. Queue slots do
+    // not run batches in parallel; machine counts and occupied queues are unknown.
+    return { batches, seconds, longestBatchSeconds };
+  }
+
   function allocateEvenInventory(ids, capacity) {
     const itemIds = Array.from(
       new Set(
@@ -135,7 +169,11 @@
 
     for (const id of itemOrder) {
       appendRelations(id, itemsById[id].ing, "recipe");
-      appendRelations(id, relationsById[id], "overlay");
+      // Default acquisition sources fill an absent recipe; they must not add
+      // extra inputs to a recipe the player has explicitly supplied.
+      if (!normalizeIngredients(itemsById[id].ing).length) {
+        appendRelations(id, relationsById[id], "overlay");
+      }
     }
 
     const unknownIngredients = [];
@@ -188,6 +226,45 @@
 
     for (const id of itemOrder) {
       if (!visitState[id]) visit(id);
+    }
+
+    // DFS back-edge paths are useful warning examples, but they do not cover
+    // every member of overlapping cycles. Strongly connected components give
+    // complete node flags without enumerating exponentially many cycle paths.
+    let componentIndex = 0;
+    const componentIndexes = Object.create(null);
+    const lowLinks = Object.create(null);
+    const componentStack = [];
+    const onComponentStack = new Set();
+    function markCycleComponent(id) {
+      componentIndexes[id] = componentIndex;
+      lowLinks[id] = componentIndex;
+      componentIndex += 1;
+      componentStack.push(id);
+      onComponentStack.add(id);
+      for (const edge of ingredientsById[id] || []) {
+        if (!Object.prototype.hasOwnProperty.call(itemsById, edge.to)) continue;
+        if (!Object.prototype.hasOwnProperty.call(componentIndexes, edge.to)) {
+          markCycleComponent(edge.to);
+          lowLinks[id] = Math.min(lowLinks[id], lowLinks[edge.to]);
+        } else if (onComponentStack.has(edge.to)) {
+          lowLinks[id] = Math.min(lowLinks[id], componentIndexes[edge.to]);
+        }
+      }
+      if (lowLinks[id] !== componentIndexes[id]) return;
+      const component = [];
+      let current;
+      do {
+        current = componentStack.pop();
+        onComponentStack.delete(current);
+        component.push(current);
+      } while (current !== id);
+      if (component.length > 1 || (ingredientsById[id] || []).some((edge) => edge.to === id)) {
+        component.forEach((cycleId) => cycleIds.add(cycleId));
+      }
+    }
+    for (const id of itemOrder) {
+      if (!Object.prototype.hasOwnProperty.call(componentIndexes, id)) markCycleComponent(id);
     }
 
     const rolesById = Object.create(null);
@@ -368,7 +445,9 @@
       (Array.isArray(item.ing) ? item.ing : []).forEach((relation) =>
         appendDependency(item, relation, "recipe"),
       );
-      (Array.isArray(relationsById[item.id]) ? relationsById[item.id] : []).forEach((relation) =>
+      (!normalizeIngredients(item.ing).length && Array.isArray(relationsById[item.id])
+        ? relationsById[item.id]
+        : []).forEach((relation) =>
         appendDependency(item, relation, "source"),
       );
     });
@@ -481,7 +560,9 @@
       const relations = (Array.isArray(item.ing) ? item.ing : [])
         .map((relation) => ({ relation, origin: "recipe" }))
         .concat(
-          (Array.isArray(relationsById[id]) ? relationsById[id] : []).map((relation) => ({
+          (!normalizeIngredients(item.ing).length && Array.isArray(relationsById[id])
+            ? relationsById[id]
+            : []).map((relation) => ({
             relation,
             origin: "source",
           })),
@@ -870,7 +951,7 @@
       : {};
     const dependents = new Map(items.map((item) => [item.id, []]));
     for (const item of items) {
-      for (const ingredient of item.ing || []) {
+      for (const ingredient of normalizeIngredients(item.ing)) {
         if (!dependents.has(ingredient.i)) dependents.set(ingredient.i, []);
         dependents.get(ingredient.i).push({ id: item.id, q: ingredient.q });
       }
@@ -893,7 +974,7 @@
       visiting.delete(itemId);
       const itemState = state[itemId] || {};
       const stock = Math.max(0, Number.parseInt(itemState.stock, 10) || 0);
-      const target = Math.max(1, Number.parseInt(itemState.target, 10) || 1);
+      const target = targetQuantity(itemState.target);
       needs[itemId] = Math.max(0, target + downstream - stock);
       return needs[itemId];
     }
@@ -1019,7 +1100,7 @@
         if (!state.cycles.some((path) => path.join("\u0000") === cyclePath.join("\u0000"))) {
           state.cycles.push(cyclePath);
         }
-        return { ids: [id], seconds: 0 };
+        return { ids: [id], seconds: 0, cycleBlocked: true };
       }
 
       const item = itemsById[id];
@@ -1041,11 +1122,6 @@
       total.productionNeeded += remaining;
       total.produced += produced;
       total.batches += batches;
-      if (surplus) {
-        state.available[id] = (state.available[id] || 0) + surplus;
-        state.generatedAvailable[id] = (state.generatedAvailable[id] || 0) + surplus;
-      }
-
       const nextAncestors = ancestors.concat(id);
       const mandatory = relations.filter((edge) => edge.mode !== "alternative");
       const alternatives = relations.filter((edge) => edge.mode === "alternative");
@@ -1091,9 +1167,17 @@
         (longest, child) => child.seconds > longest.seconds ? child : longest,
         { ids: [], seconds: 0 },
       );
+      const cycleBlocked = childResults.some((child) => child.cycleBlocked);
+      // Surplus belongs to the completed batch. Publishing it before resolving
+      // the ingredients lets a batch supply its own inputs and hide a cycle.
+      if (surplus && !cycleBlocked) {
+        state.available[id] = (state.available[id] || 0) + surplus;
+        state.generatedAvailable[id] = (state.generatedAvailable[id] || 0) + surplus;
+      }
       return {
         ids: [id].concat(longestChild.ids),
         seconds: Math.max(0, Number(item.t) || 0) * batches + longestChild.seconds,
+        cycleBlocked,
       };
     }
 
@@ -1222,7 +1306,7 @@
     const needs = calculateNeeds(items, state, options);
     const useCounts = new Map(items.map((item) => [item.id, 0]));
     for (const item of items) {
-      for (const ingredient of item.ing || []) {
+      for (const ingredient of normalizeIngredients(item.ing)) {
         useCounts.set(ingredient.i, (useCounts.get(ingredient.i) || 0) + 1);
       }
     }
@@ -1231,7 +1315,7 @@
       .map((item) => {
         const itemState = state[item.id] || {};
         const stock = Math.max(0, Number.parseInt(itemState.stock, 10) || 0);
-        const target = Math.max(1, Number.parseInt(itemState.target, 10) || 1);
+        const target = targetQuantity(itemState.target);
         const ownShortage = Math.max(0, target - stock);
         const totalNeed = needs[item.id] || 0;
         const downstreamNeed = Math.max(0, totalNeed - ownShortage);
@@ -1257,6 +1341,7 @@
     allocateReadyQuantities,
     calculateNeeds,
     createsCycle,
+    estimateProductionWorkload,
     expandProductionTree,
     layoutProductionNetwork,
     normalizeIngredients,

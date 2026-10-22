@@ -4,7 +4,9 @@ import json
 import re
 import sys
 from collections import Counter
+from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 HTML = ROOT / "index.html"
@@ -12,6 +14,7 @@ LOCAL_DATA = ROOT / "data.json"
 PUBLIC_DATA = ROOT / "public-data.json"
 WIKI = ROOT / "wiki_products.json"
 CATALOG_MIGRATION = ROOT / "catalog-migration.js"
+TIME_REFERENCE_SCHEMA = "hayday-production-time-reference-v1"
 
 ITEM_RE = re.compile(
     r'\{id:"([^"]+)",nameCN:"([^"]+)",emoji:"[^"]*",'
@@ -197,8 +200,8 @@ def integrity_errors(items, buildings):
             errors.append(f'{item["id"]}: unknown building {item["bld"]}')
         if int(item.get("t", -1)) < 0:
             errors.append(f'{item["id"]}: negative production time')
-        if int(item.get("tg", 0)) < 1:
-            errors.append(f'{item["id"]}: target must be positive')
+        if int(item.get("tg", 0)) < 0:
+            errors.append(f'{item["id"]}: target must be nonnegative')
         for ingredient in item.get("ing", []):
             if ingredient["i"] not in item_ids:
                 errors.append(f'{item["id"]}: unknown ingredient {ingredient["i"]}')
@@ -230,21 +233,76 @@ def slug_id(value):
     return re.sub(r"[^a-z0-9]+", "_", str(value).lower()).strip("_")
 
 
-def wiki_times():
-    if not WIKI.exists():
-        return {}
-    wiki = json.loads(WIKI.read_text(encoding="utf-8-sig"))
+def verified_time_record(product):
+    """Accept only explicitly reviewed, traceable base-time records.
+
+    Verification flags document a human review, not proof that a source is
+    current or authoritative. This gate prevents legacy scraped columns from
+    silently becoming production times; it never changes the application data.
+    """
+    if not isinstance(product, dict) or product.get("verified") is not True:
+        return False
+    if not isinstance(product.get("id"), str) or not re.fullmatch(r"[a-z][a-z0-9_]*", product["id"]):
+        return False
+    seconds = product.get("seconds")
+    if isinstance(seconds, bool) or not isinstance(seconds, int) or seconds < 0:
+        return False
+    checked_at = product.get("verifiedAt")
+    if not isinstance(checked_at, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", checked_at):
+        return False
+    source_url = product.get("sourceUrl")
+    if not isinstance(source_url, str) or re.search(r"\s", source_url):
+        return False
+    try:
+        date.fromisoformat(checked_at)
+        source = urlsplit(source_url)
+        return source.scheme == "https" and bool(source.hostname) and not source.username and not source.password
+    except (TypeError, ValueError):
+        return False
+
+
+def load_time_reference(reference_path=None):
+    """Load a separate reference format, never a backup/import format.
+
+    Legacy wiki_products.json stores names in `level` and unlock levels in
+    `time`; neither that column nor a name-derived ID is a safe time reference.
+    Only an explicitly marked international, unboosted, seconds-based document
+    with individually verified records is eligible for advisory comparison.
+    """
+    reference_path = WIKI if reference_path is None else Path(reference_path)
+    if not reference_path.exists():
+        return {}, "SKIPPED (no production-time reference file)"
+    try:
+        reference = json.loads(reference_path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as error:
+        return {}, f"SKIPPED (unreadable production-time reference: {error})"
+    if not isinstance(reference, dict) or reference.get("schema") != TIME_REFERENCE_SCHEMA:
+        return {}, "SKIPPED (legacy or unmarked Wiki fields are not verified production times)"
+    if (
+        reference.get("gameEdition") != "international"
+        or reference.get("timeUnit") != "seconds"
+        or reference.get("timeBasis") != "unboosted_base"
+        or not isinstance(reference.get("products"), list)
+    ):
+        return {}, "SKIPPED (reference must declare international, seconds, unboosted_base, and products)"
     result = {}
-    for category in wiki.values():
-        products = category.get("products", []) if isinstance(category, dict) else category
-        for product in products if isinstance(products, list) else []:
-            if not isinstance(product, dict):
-                continue
-            item_id = product.get("id") or slug_id(product.get("level") or product.get("name") or "")
-            raw_time = str(product.get("time", "")).strip()
-            if item_id and raw_time.isdigit():
-                result[item_id] = int(raw_time) * 60
-    return result
+    rejected = 0
+    for product in reference["products"]:
+        if not verified_time_record(product):
+            rejected += 1
+            continue
+        item_id = product["id"]
+        if item_id in result:
+            return {}, f"SKIPPED (duplicate verified reference ID: {item_id})"
+        result[item_id] = product["seconds"]
+    if not result:
+        return {}, f"SKIPPED (no verified production-time records; {rejected} rejected)"
+    return result, f"{len(result)} verified base-time records ({rejected} unverified or invalid records skipped)"
+
+
+def wiki_times():
+    """Compatibility helper: legacy Wiki fields intentionally yield no times."""
+    return load_time_reference()[0]
 
 
 def fmt_time(seconds):
@@ -269,7 +327,7 @@ def icon_format_error(relative_path):
 
 def main():
     parser = argparse.ArgumentParser(description="Validate Hay Day planner data")
-    parser.add_argument("--verbose", action="store_true", help="list warnings and wiki differences")
+    parser.add_argument("--verbose", action="store_true", help="list warnings and verified reference differences")
     args = parser.parse_args()
 
     try:
@@ -292,11 +350,11 @@ def main():
     missing_icons = [item["id"] for item in items if item["id"] not in icon_paths or not (ROOT / icon_paths[item["id"]]).exists()]
     errors.extend(error for error in (icon_format_error(path) for path in sorted(set(icon_paths.values()))) if error)
     zero_times = [item["id"] for item in items if int(item.get("t", 0)) == 0]
-    reference = wiki_times()
+    reference, reference_status = load_time_reference()
     mismatches = [
         (item, reference[item["id"]])
         for item in items
-        if reference.get(item["id"], 0) and int(item.get("t", 0)) != reference[item["id"]]
+        if item["id"] in reference and int(item.get("t", 0)) != reference[item["id"]]
     ]
 
     print(f"Base data: {len(base_items)} items, {len(buildings)} buildings")
@@ -306,10 +364,9 @@ def main():
         f"{len(edits.get('del', []))} deletion requests)"
     )
     print(f"Integrity: {'PASS' if not errors else f'FAIL ({len(errors)} errors)'}")
-    print(
-        f"Reference reminder: {len(mismatches)} time differences "
-        "(manual overrides kept)"
-    )
+    print(f"Time reference: {reference_status}")
+    if reference:
+        print(f"Reference reminder: {len(mismatches)} time differences (manual overrides kept)")
     print(
         "Warnings: "
         f"{len(zero_times)} zero-time items, {len(missing_icons)} missing icons, "

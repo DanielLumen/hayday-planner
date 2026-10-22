@@ -115,10 +115,29 @@ function isSameOrigin(req) {
   const origin = req.headers.origin;
   if (!origin) return true;
   try {
-    return new URL(origin).host === req.headers.host;
+    const supplied = new URL(origin);
+    const protocol = req.socket?.encrypted ? "https:" : "http:";
+    const expected = new URL(`${protocol}//${req.headers.host}`);
+    return (
+      supplied.origin === expected.origin &&
+      supplied.pathname === "/" &&
+      !supplied.search &&
+      !supplied.hash &&
+      !supplied.username &&
+      !supplied.password
+    );
   } catch {
     return false;
   }
+}
+
+function isAllowedHost(req, listeningPort) {
+  // Host is attacker-controlled. Origin equality alone does not prevent DNS
+  // rebinding, where an external hostname resolves to this loopback service.
+  const match = /^(localhost|127\.0\.0\.1|\[::1\])(?::([0-9]+))?$/i.exec(req.headers.host || "");
+  if (!match || !Number.isInteger(listeningPort)) return false;
+  const requestedPort = match[2] ? Number(match[2]) : 80;
+  return requestedPort === listeningPort;
 }
 
 function validateIncoming(incoming) {
@@ -232,16 +251,29 @@ function handleStatic(req, res, urlPath) {
 function createServer(options = {}) {
   const storageFile = options.dataFile || dataFile;
   ensureDataFile(storageFile, options.seedFile || publicDataFile);
-  return http.createServer((req, res) => {
+  const server = http.createServer((req, res) => {
+    const address = server.address();
+    if (!isAllowedHost(req, address && address.port)) {
+      send(res, 403, "invalid host", { "Content-Type": "text/plain; charset=utf-8" });
+      return;
+    }
     const urlPath = req.url || "/";
 
     if (urlPath.split("?")[0] === "/api/save") {
+      res.setHeader("Cache-Control", "no-store");
+      if (!isSameOrigin(req)) {
+        send(res, 403, "cross-origin request is not allowed", {
+          "Content-Type": "text/plain; charset=utf-8",
+        });
+        return;
+      }
       handleSave(req, res, storageFile);
       return;
     }
 
     handleStatic(req, res, urlPath);
   });
+  return server;
 }
 
 function start() {
@@ -268,6 +300,7 @@ if (require.main === module) {
 module.exports = {
   createServer,
   ensureDataFile,
+  isAllowedHost,
   isSameOrigin,
   loadData,
   parseStoredData,
